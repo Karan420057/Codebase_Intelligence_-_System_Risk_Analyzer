@@ -11,6 +11,11 @@ export function errorHandler(error, request, response, next) {
     return
   }
 
+  if (error.status === 400) {
+    response.status(400).json({ error: error.message })
+    return
+  }
+
   if (error instanceof GithubApiError) {
     if (error.status >= 500) console.error('GitHub API request failed:', error.message)
     response.status(error.status).json({ error: error.message })

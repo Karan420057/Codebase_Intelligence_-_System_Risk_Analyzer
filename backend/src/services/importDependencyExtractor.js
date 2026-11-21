@@ -53,7 +53,10 @@ export function extractImportDependencies(analyses) {
   const external = []
 
   for (const analysis of analyses) {
-    for (const item of analysis.imports || []) {
+    const dependencyItems = analysis.dependencies
+      || (analysis.imports || []).map((item) => ({ ...item, type: 'import' }))
+
+    for (const item of dependencyItems) {
       const source = item.source
 
       if (typeof source !== 'string') continue
@@ -62,6 +65,7 @@ export function extractImportDependencies(analyses) {
         external.push({
           file: analysis.path,
           source,
+          type: item.type || 'import',
           specifiers: item.specifiers || [],
         })
         continue
@@ -78,12 +82,15 @@ export function extractImportDependencies(analyses) {
           file: analysis.path,
           source,
           resolved,
+          type: item.type || 'import',
           specifiers: item.specifiers || [],
         })
       } else {
         unresolved.push({
           file: analysis.path,
           source,
+          type: item.type || 'import',
+          status: 'unresolved',
           specifiers: item.specifiers || [],
         })
       }

@@ -145,6 +145,7 @@ export function analyzeCode(source, path) {
   const functions = []
   const classes = []
   const imports = []
+  const dependencies = []
   const stack = ast.program.body.map((node) => ({
     node,
     parent: ast.program,
@@ -187,12 +188,52 @@ export function analyzeCode(source, path) {
     if (node.type === 'VariableDeclaration') variableDeclarationCount += 1
     if (node.type === 'ImportDeclaration') {
       importCount += 1
+      dependencies.push({
+        source: node.source.value,
+        type: 'import',
+        specifiers: node.specifiers.map((specifier) => specifier.local.name),
+      })
       if (imports.length < maximumDetails) {
         imports.push({
           source: node.source.value,
           specifiers: node.specifiers.map((specifier) => specifier.local.name),
         })
       }
+    }
+    if (
+      (node.type === 'ExportNamedDeclaration' || node.type === 'ExportAllDeclaration')
+      && node.source
+    ) {
+      dependencies.push({
+        source: node.source.value,
+        type: node.type === 'ExportAllDeclaration' ? 'export-all' : 'export-named',
+        specifiers: [],
+      })
+    }
+    if (
+      (node.type === 'CallExpression' || node.type === 'OptionalCallExpression')
+      && node.arguments?.[0]?.type === 'StringLiteral'
+    ) {
+      const callee = node.callee
+      const dependencyType = callee?.type === 'Identifier' && callee.name === 'require'
+        ? 'require'
+        : callee?.type === 'Import'
+          ? 'dynamic-import'
+          : null
+      if (dependencyType) {
+        dependencies.push({
+          source: node.arguments[0].value,
+          type: dependencyType,
+          specifiers: [],
+        })
+      }
+    }
+    if (node.type === 'ImportExpression' && node.source?.type === 'StringLiteral') {
+      dependencies.push({
+        source: node.source.value,
+        type: 'dynamic-import',
+        specifiers: [],
+      })
     }
     if (node.type === 'CallExpression' || node.type === 'OptionalCallExpression') {
       callCount += 1
@@ -234,6 +275,7 @@ export function analyzeCode(source, path) {
     functions,
     classes,
     imports,
+    dependencies,
     topLevelNodeTypes: ast.program.body.map((node) => node.type),
     detailsTruncated: functionCount > functions.length || classCount > classes.length || importCount > imports.length,
   }

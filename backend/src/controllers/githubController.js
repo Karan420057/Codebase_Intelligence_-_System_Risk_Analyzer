@@ -1,6 +1,19 @@
 import Repository from '../models/Repository.js'
 import { analyzeCode, CodeAnalysisError } from '../services/codeAnalysis.js'
 import { analyzeRepositoryDependencies } from '../services/repositoryDependencyAnalysis.js'
+import {
+  getRepositoryDependencyReport,
+  getRepositoryDependencyRisk,
+} from '../services/repositoryDependencyRiskAnalysis.js'
+import { analyzeRepositoryComplexity } from '../services/repositoryComplexityAnalysis.js'
+import {
+  analyzeRepositoryChurn,
+  analyzeRepositoryFileChurn,
+} from '../services/repositoryChurnAnalysis.js'
+import {
+  analyzeRepositoryDeveloperConcentration,
+  getRepositoryDeveloperConcentrationRisk as getDeveloperConcentrationRisk,
+} from '../services/repositoryDeveloperConcentrationAnalysis.js'
 import { fetchGithubCommits, fetchGithubFile, fetchGithubRepository, isGithubName } from '../services/github.js'
 
 function validateRepositoryName(owner, repo, response) {
@@ -111,5 +124,151 @@ export async function getRepositoryDependencyAnalysis(request, response) {
 
   const result = await analyzeRepositoryDependencies(owner, repo, start);
   response.json(result);
+}
+
+export async function getRepositoryDependencyRiskScore(request, response) {
+  const { owner, repo } = request.params
+  if (!validateRepositoryName(owner, repo, response)) return
+
+  response.json(await getRepositoryDependencyRisk(owner, repo))
+}
+
+export async function getRepositoryDependencyAnalysisDetail(request, response) {
+  const { owner, repo } = request.params
+  if (!validateRepositoryName(owner, repo, response)) return
+
+  response.json(await getRepositoryDependencyReport(owner, repo))
+}
+
+export async function getRepositoryDependencyAnalysisResource(request, response) {
+  const { owner, repo, resource } = request.params
+  if (!validateRepositoryName(owner, repo, response)) return
+
+  const report = await getRepositoryDependencyReport(owner, repo)
+  const resources = {
+    summary: report.summary,
+    files: report.files,
+    'fan-in': report.topFanIn,
+    'fan-out': report.topFanOut,
+    cycles: report.circularDependencyGroups,
+    depth: {
+      maximum: report.summary.maximumDependencyDepth,
+      average: report.summary.averageDependencyDepth,
+      deepestPaths: report.deepestPaths,
+    },
+    graph: report.graph,
+    unresolved: report.unresolvedDependencies,
+    explanation: {
+      text: report.risk.explanation,
+      suggestions: report.risk.suggestions,
+      score: report.risk.score,
+      category: report.risk.category,
+    },
+  }
+
+  if (resource === 'file') {
+    const path = request.query.path
+    if (
+      typeof path !== 'string'
+      || !path
+      || path.length > 1024
+      || path.split('/').some((part) => !part || part === '.' || part === '..')
+    ) {
+      response.status(400).json({ error: 'Select a valid repository file.' })
+      return
+    }
+
+    const file = report.files.find((item) => item.path === path)
+    if (!file) {
+      response.status(404).json({ error: 'No dependency metrics were found for this file.' })
+      return
+    }
+    response.json(file)
+    return
+  }
+
+  if (!Object.hasOwn(resources, resource)) {
+    response.status(404).json({ error: 'Select a valid dependency analysis resource.' })
+    return
+  }
+  response.json(resources[resource])
+}
+
+export async function getRepositoryComplexity(request, response) {
+  const { owner, repo } = request.params
+  if (!validateRepositoryName(owner, repo, response)) return
+
+  const result = await analyzeRepositoryComplexity(owner, repo)
+  response.json(result)
+}
+
+function getChurnOptions(query) {
+  return {
+    period: query.period,
+    startDate: query.startDate,
+    endDate: query.endDate,
+    path: query.path,
+    directory: query.directory,
+    includeGenerated: query.includeGenerated === 'true',
+    includeLockfiles: query.includeLockfiles === 'true',
+  }
+}
+
+export async function getRepositoryChurn(request, response) {
+  const { owner, repo } = request.params
+  if (!validateRepositoryName(owner, repo, response)) return
+
+  const result = await analyzeRepositoryChurn(
+    owner,
+    repo,
+    getChurnOptions(request.query),
+  )
+  response.json(result)
+}
+
+export async function getRepositoryFileChurn(request, response) {
+  const { owner, repo } = request.params
+  if (!validateRepositoryName(owner, repo, response)) return
+
+  const result = await analyzeRepositoryFileChurn(
+    owner,
+    repo,
+    getChurnOptions(request.query),
+  )
+  if (!result) {
+    response.status(404).json({ error: 'No Git history found for this file in the selected period.' })
+    return
+  }
+  response.json(result)
+}
+
+function getDeveloperConcentrationOptions(query) {
+  return {
+    period: query.period,
+    startDate: query.startDate,
+    endDate: query.endDate,
+  }
+}
+
+export async function getRepositoryDeveloperConcentration(request, response) {
+  const { owner, repo } = request.params
+  if (!validateRepositoryName(owner, repo, response)) return
+
+  response.json(await analyzeRepositoryDeveloperConcentration(
+    owner,
+    repo,
+    getDeveloperConcentrationOptions(request.query),
+  ))
+}
+
+export async function getRepositoryDeveloperConcentrationRisk(request, response) {
+  const { owner, repo } = request.params
+  if (!validateRepositoryName(owner, repo, response)) return
+
+  response.json(await getDeveloperConcentrationRisk(
+    owner,
+    repo,
+    getDeveloperConcentrationOptions(request.query),
+  ))
 }
 

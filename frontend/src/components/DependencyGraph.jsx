@@ -115,6 +115,8 @@ function FileNode({ data, selected }) {
       className={`w-56 rounded-xl border bg-card px-3 py-2.5 shadow-sm transition-all duration-150 ${
         selected
           ? "border-primary ring-2 ring-primary/25"
+          : data.circularDependency
+            ? "border-rose-500/70"
           : data.highRisk
             ? "border-amber-500/60"
             : "border-border/80 hover:border-primary/50"
@@ -434,6 +436,7 @@ function GraphCanvas({
               dependencyCount: file.dependencies.length,
               dependentCount: file.dependentPaths.length,
               highRisk: isHighRisk(file),
+              circularDependency: file.circularDependency,
               architectureMode,
             },
           };
@@ -450,7 +453,9 @@ function GraphCanvas({
               type: "smoothstep",
               markerEnd: { type: MarkerType.ArrowClosed, width: 14, height: 14 },
               style: {
-                stroke: "var(--xy-edge-stroke, #7c8798)",
+                stroke: edge.circular
+                  ? "#f43f5e"
+                  : "var(--xy-edge-stroke, #7c8798)",
                 strokeWidth: 1.5,
                 opacity: 0.75,
               },
@@ -508,8 +513,19 @@ function GraphCanvas({
           animated: related && focusPaths.size > 0,
           style: {
             ...edge.style,
+            stroke: edge.circular
+              ? "#f43f5e"
+              : edge.source === selectedFile
+                ? "#3b82f6"
+                : edge.target === selectedFile
+                  ? "#10b981"
+                  : "var(--xy-edge-stroke, #7c8798)",
             opacity: related ? 0.75 : 0.11,
-            strokeWidth: related ? 1.5 : 1,
+            strokeWidth: edge.circular || edge.source === selectedFile || edge.target === selectedFile
+              ? 2.5
+              : related
+                ? 1.5
+                : 1,
           },
         };
       }),
@@ -647,9 +663,16 @@ function GraphCanvas({
   );
 }
 
-function DependencyGraphContent({ files, cycles = [], selectedFile, onSelectFile }) {
+function DependencyGraphContent({
+  files,
+  cycles = [],
+  circularEdges = [],
+  selectedFile,
+  onSelectFile,
+}) {
   const [search, setSearch] = useState("");
   const [fileType, setFileType] = useState("all");
+  const [directory, setDirectory] = useState("all");
   const [mode, setMode] = useState("dependency");
   const [depth, setDepth] = useState("1");
   const [collapsedGroups, setCollapsedGroups] = useState(() => new Set());
@@ -673,6 +696,9 @@ function DependencyGraphContent({ files, cycles = [], selectedFile, onSelectFile
     const normalizedByPath = new Map(
       normalizedFiles.map((file) => [file.path, file]),
     );
+    const circularEdgeKeys = new Set(
+      circularEdges.map((edge) => `${edge.source}->${edge.target}`),
+    );
     const edges = [];
 
     normalizedFiles.forEach((file) => {
@@ -682,6 +708,7 @@ function DependencyGraphContent({ files, cycles = [], selectedFile, onSelectFile
           id: `${file.path}->${dependency}`,
           source: file.path,
           target: dependency,
+          circular: circularEdgeKeys.has(`${file.path}->${dependency}`),
         });
       });
     });
@@ -695,13 +722,22 @@ function DependencyGraphContent({ files, cycles = [], selectedFile, onSelectFile
       dependentsByPath,
       edges,
     };
-  }, [files]);
+  }, [circularEdges, files]);
 
   const types = useMemo(
     () => [...new Set(graph.files.map((file) => getFileType(file.path)))].sort(),
     [graph.files],
   );
   const cyclicPaths = useMemo(() => new Set(cycles.flat()), [cycles]);
+  const directories = useMemo(
+    () => [...new Set(graph.files.flatMap((file) => {
+      const parts = file.path.split("/");
+      return parts.slice(0, -1).map((_, index) =>
+        parts.slice(0, index + 1).join("/"),
+      );
+    }))].sort(),
+    [graph.files],
+  );
   const focusPaths = useMemo(
     () =>
       getFocusPaths(
@@ -717,10 +753,14 @@ function DependencyGraphContent({ files, cycles = [], selectedFile, onSelectFile
     return graph.files.filter(
       (file) =>
         (fileType === "all" || getFileType(file.path) === fileType) &&
+        (directory === "all" || file.path.startsWith(`${directory}/`)) &&
         !collapsedGroups.has(file.group) &&
         (!query || file.path.toLowerCase().includes(query)),
-    );
-  }, [collapsedGroups, fileType, graph.files, search]);
+    ).map((file) => ({
+      ...file,
+      circularDependency: cyclicPaths.has(file.path),
+    }));
+  }, [collapsedGroups, cyclicPaths, directory, fileType, graph.files, search]);
   const visiblePaths = useMemo(
     () => new Set(visibleFiles.map((file) => file.path)),
     [visibleFiles],
@@ -798,6 +838,20 @@ function DependencyGraphContent({ files, cycles = [], selectedFile, onSelectFile
             <option key={type} value={type}>
               {type}
             </option>
+          ))}
+        </select>
+        <label className="sr-only" htmlFor="dependency-graph-directory">
+          Filter by directory
+        </label>
+        <select
+          id="dependency-graph-directory"
+          value={directory}
+          onChange={(event) => setDirectory(event.target.value)}
+          className="max-w-56 rounded-lg border bg-background px-3 py-2 text-sm"
+        >
+          <option value="all">All directories</option>
+          {directories.map((item) => (
+            <option key={item} value={item}>{item}</option>
           ))}
         </select>
         <div

@@ -87,6 +87,7 @@ export async function analyzeRepositoryDependencies(
           analyses.push({
             path: file.path,
             imports: analysis.imports,
+            dependencies: analysis.dependencies,
             linesOfCode: analysis.linesOfCode,
             nodeCount: analysis.nodeCount,
             functionCount: analysis.functionCount,
