@@ -22,7 +22,7 @@ const userItems = [
   { key: "Dashboard", icon: LayoutDashboard, target: "/" },
   { key: "repositories", icon: FolderGit2, target: "/repositories" },
   { key: "codeAnalysis", icon: Code2, target: "/code-analysis" },
-  { key: "riskReports", icon: Activity, target: "/" },
+  { key: "riskReports", icon: Activity, target: "/risk-reports" },
   { key: "codeSearch", icon: FileSearch, target: "/" },
   { key: "aiAssistant", icon: Bot, target: "/" },
 ];
@@ -103,9 +103,11 @@ export default function AppSidebar({
               ? currentPath.startsWith("/repositories")
               : key === "codeAnalysis"
                 ? currentPath === "/code-analysis"
-                : key === "platformSettings"
-                  ? currentPath === "/settings"
-                  : target === "/" && currentPath === "/";
+                : key === "riskReports"
+                ? currentPath === "/risk-reports" || currentPath.startsWith("/dependency-analysis/")
+                  : key === "platformSettings"
+                    ? currentPath === "/settings"
+                    : target === "/" && currentPath === "/";
 
           return (
             <div key={key}>

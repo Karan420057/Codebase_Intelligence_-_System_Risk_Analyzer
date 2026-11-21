@@ -153,6 +153,75 @@ export async function fetchGithubCommits(owner, repo, page) {
   }
 }
 
+export async function fetchGithubRepositoryGitMetadata(owner, repo) {
+  const repositoryPath = `/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}`
+  const { payload: repository } = await githubRequest(repositoryPath)
+  if (!repository.default_branch) {
+    return {
+      defaultBranch: null,
+      headSha: null,
+      trackedPaths: [],
+      treeTruncated: false,
+    }
+  }
+
+  let branch
+  try {
+    const result = await githubRequest(
+      `${repositoryPath}/branches/${encodeURIComponent(repository.default_branch)}`,
+    )
+    branch = result.payload
+  } catch (error) {
+    if (error instanceof GithubApiError && error.status === 404) {
+      return {
+        defaultBranch: repository.default_branch,
+        headSha: null,
+        trackedPaths: [],
+        treeTruncated: false,
+      }
+    }
+    throw error
+  }
+
+  const headSha = branch.commit?.sha
+  const treeSha = branch.commit?.commit?.tree?.sha
+  if (!headSha || !treeSha) {
+    throw new GithubApiError('GitHub did not return repository Git metadata.', 502)
+  }
+
+  const { payload: tree } = await githubRequest(
+    `${repositoryPath}/git/trees/${encodeURIComponent(treeSha)}?recursive=1`,
+  )
+  return {
+    defaultBranch: repository.default_branch,
+    headSha,
+    trackedPaths: (tree.tree || [])
+      .filter((item) => item.type === 'blob')
+      .map((item) => item.path),
+    treeTruncated: tree.truncated || false,
+  }
+}
+
+export async function fetchGithubChurnCommitPage(owner, repo, query) {
+  const { payload } = await githubRequest(
+    `/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/commits?${query}`,
+  )
+  if (!Array.isArray(payload)) {
+    throw new GithubApiError('GitHub returned an invalid commit history response.', 502)
+  }
+  return payload
+}
+
+export async function fetchGithubChurnCommitFiles(owner, repo, sha, page = 1) {
+  const { payload } = await githubRequest(
+    `/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/commits/${encodeURIComponent(sha)}?per_page=100&page=${page}`,
+  )
+  if (!payload || !Array.isArray(payload.files)) {
+    throw new GithubApiError('GitHub did not return commit file statistics.', 502)
+  }
+  return payload
+}
+
 async function fetchGithubContributorCount(owner, repo) {
   const repositoryPath = `/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}`
   const { payload, headers } = await githubRequest(

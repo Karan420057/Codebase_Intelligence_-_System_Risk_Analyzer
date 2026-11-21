@@ -13,6 +13,9 @@ import { useAuth } from './lib/use-auth'
 import Profile from './pages/Profile';
 import Settings from './pages/Settings';
 import CodeAnalysisPage from './components/CodeAnalysisPage'
+import RiskReportsPage from './components/RiskReportsPage'
+import DependencyAnalysisPage from './components/DependencyAnalysisPage'
+import DeveloperOwnershipAnalysisPage from './components/DeveloperOwnershipAnalysisPage'
 
 function App() {
   const { user, loading, error, refresh, signOut } = useAuth()
@@ -118,6 +121,8 @@ function App() {
   const repositoriesError = repositoryState.userId === user?.id ? repositoryState.error : ''
 
   let repositoryRoute = null
+  let dependencyRoute = null
+  let developerRoute = null
   const routeParts = pathname.split('/').filter(Boolean)
   if (routeParts.length === 3 && routeParts[0] === 'repositories') {
     try {
@@ -127,6 +132,26 @@ function App() {
       }
     } catch {
       repositoryRoute = null
+    }
+  }
+  if (routeParts.length === 3 && routeParts[0] === 'dependency-analysis') {
+    try {
+      dependencyRoute = {
+        owner: decodeURIComponent(routeParts[1]),
+        repo: decodeURIComponent(routeParts[2]),
+      }
+    } catch {
+      dependencyRoute = null
+    }
+  }
+  if (routeParts.length === 3 && routeParts[0] === 'developer-ownership') {
+    try {
+      developerRoute = {
+        owner: decodeURIComponent(routeParts[1]),
+        repo: decodeURIComponent(routeParts[2]),
+      }
+    } catch {
+      developerRoute = null
     }
   }
 
@@ -216,6 +241,28 @@ function App() {
           repositories={repositories}
           repositoriesLoading={repositoriesLoading}
           repositoriesError={repositoriesError}
+          onNavigate={navigate}
+        />
+      ) : pathname === '/risk-reports' && user.role === 'user' ? (
+        <RiskReportsPage
+          repositories={repositories}
+          repositoriesLoading={repositoriesLoading}
+          repositoriesError={repositoriesError}
+          onNavigate={navigate}
+        />
+      ) : dependencyRoute && user.role === 'user' ? (
+        <DependencyAnalysisPage
+          key={`${dependencyRoute.owner}/${dependencyRoute.repo}`}
+          owner={dependencyRoute.owner}
+          repo={dependencyRoute.repo}
+          onNavigate={navigate}
+        />
+
+      ) : developerRoute && user.role === 'user' ? (
+        <DeveloperOwnershipAnalysisPage
+          key={`${developerRoute.owner}/${developerRoute.repo}`}
+          owner={developerRoute.owner}
+          repo={developerRoute.repo}
           onNavigate={navigate}
         />
 
