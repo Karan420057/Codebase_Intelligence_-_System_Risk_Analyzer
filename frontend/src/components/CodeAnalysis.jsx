@@ -429,7 +429,7 @@ export default function CodeAnalysis({ owner, repo, branch }) {
         </div>
       )}
 
-      <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
+      <div id="guest-metrics" className="grid scroll-mt-24 grid-cols-2 gap-3 xl:grid-cols-4" >
         <Metric
           label="Analyzed files"
           value={summary.analyzedFiles}

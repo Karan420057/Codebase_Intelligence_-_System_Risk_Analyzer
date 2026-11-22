@@ -1,4 +1,6 @@
 import './App.css'
+import LandingPage from './pages/LandingPage'
+import GuestAnalysisPage from './pages/GuestAnalysisPage'
 import { Button } from '@/components/ui/button'
 import { ShieldCheck } from 'lucide-react'
 import { useCallback, useEffect, useState } from 'react'
@@ -195,8 +197,25 @@ function App() {
     )
   }
 
+  // if (!user) {
+  //   return window.location.pathname === '/signup' ? <SignupPage /> : <LoginPage />
+  // }
+
   if (!user) {
-    return window.location.pathname === '/signup' ? <SignupPage /> : <LoginPage />
+    if (pathname === '/signup') {
+      return <SignupPage />
+    }
+
+    if (pathname === '/login') {
+      return <LoginPage />
+    }
+
+    if (pathname === '/guest') {
+      return <GuestAnalysisPage onNavigate={navigate} />
+    }
+
+    // All other public URLs show the landing page by default.
+    return <LandingPage onNavigate={navigate} />
   }
 
   async function handleSignOut() {
@@ -207,7 +226,10 @@ function App() {
 
     try {
       await signOut();
-      window.history.replaceState(null, '', '/login');
+      // window.history.replaceState(null, '', '/login');
+
+      window.history.replaceState(null, '', '/')
+      setPathname('/')
     } catch (requestError) {
       setSignOutError(requestError.message || 'Unable to sign out. Please try again.');
     } finally {

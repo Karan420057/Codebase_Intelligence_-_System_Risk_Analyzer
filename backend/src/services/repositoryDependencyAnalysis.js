@@ -31,13 +31,12 @@ export async function analyzeRepositoryDependencies(
   owner,
   repo,
   requestedStart,
+  existingRepository = null,
 ) {
-  // const repository = await fetchGithubRepository(owner, repo);
-  // const sourceFiles = repository.files
-  //   .filter((file) => isSupportedSource(file.path))
-  //   .slice(0, maximumFiles);
 
-  const repository = await fetchGithubRepository(owner, repo);
+  // const repository = await fetchGithubRepository(owner, repo);
+
+  const repository = existingRepository || await fetchGithubRepository(owner, repo);
 
   const allSourceFiles = repository.files.filter(
     (file) => isSupportedSource(file.path)

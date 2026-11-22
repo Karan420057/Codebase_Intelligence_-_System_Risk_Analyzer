@@ -10,6 +10,7 @@ import { errorHandler } from './middleware/errorHandler.js'
 import notificationRoutes from './routes/notificationRoutes.js';
 import profileRoutes from './routes/profileRoutes.js';
 import settingsRoutes from './routes/settingsRoutes.js'
+import guestGithubRoutes from './routes/guestGithubRoutes.js'
 
 export function createApp(mongoClient, sessionSecret) {
   const app = express()
@@ -31,6 +32,7 @@ export function createApp(mongoClient, sessionSecret) {
 
   app.use('/api/auth', authRoutes)
   app.use('/api/repositories', repositoryRoutes)
+  app.use('/api/guest/github', guestGithubRoutes)
   app.use('/api/github', githubRoutes)
   app.use('/api/admin', adminRoutes)
   app.use('/api/notifications', notificationRoutes);
