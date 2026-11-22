@@ -15,3 +15,13 @@ export const githubRateLimit = rateLimit({
   legacyHeaders: false,
   message: { error: 'Too many GitHub requests. Try again in a minute.' },
 })
+
+export const guestGithubRateLimit = rateLimit({
+  windowMs: 60 * 1000,
+  limit: 8,
+  standardHeaders: 'draft-7',
+  legacyHeaders: false,
+  message: {
+    error: 'Guest analysis limit reached. Please wait a minute before trying again.',
+  },
+})
