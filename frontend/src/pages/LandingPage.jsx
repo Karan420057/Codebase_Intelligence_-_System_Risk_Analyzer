@@ -216,6 +216,33 @@ function DashboardPreview() {
   );
 }
 
+const workflowImages = [
+  {
+    number: "01",
+    title: "Connect your repository",
+    description: "Connect a public GitHub repository and retrieve its source files.",
+    image: "/workflow/repository.png",
+  },
+  {
+    number: "02",
+    title: "Retrieve the codebase",
+    description: "Explore files, folders, source code and repository metadata.",
+    image: "/workflow/codebase.png",
+  },
+  {
+    number: "03",
+    title: "Analyze software risks",
+    description: "Inspect code structure, complexity and dependency relationships.",
+    image: "/workflow/analysis.png",
+  },
+  {
+    number: "04",
+    title: "Review your findings",
+    description: "Explore repository metrics, risk indicators and analysis results.",
+    image: "/workflow/report.png",
+  },
+];
+
 export default function LandingPage({ onNavigate = () => {} }) {
   const [openFaq, setOpenFaq] = useState(null);
 
@@ -237,7 +264,7 @@ export default function LandingPage({ onNavigate = () => {} }) {
   return (
     <main className="min-h-screen bg-background text-foreground">
       <header className="sticky top-0 z-40 border-b bg-background/95 backdrop-blur">
-        <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
+        <div className="flex w-full h-16 items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
           <a
             href="/"
             className="flex min-w-0 items-center gap-3"
@@ -315,7 +342,7 @@ export default function LandingPage({ onNavigate = () => {} }) {
         </nav>
       </header>
 
-      <section className="mx-auto grid max-w-7xl items-center gap-10 px-4 py-12 sm:px-6 sm:py-16 lg:grid-cols-2 lg:gap-12 lg:px-8 lg:py-20">
+      <section className="grid w-full items-center gap-10 px-4 py-12 sm:px-6 sm:py-16 lg:grid-cols-2 lg:gap-12 lg:px-8 lg:py-20">
         <div>
           <p className="mb-5 inline-flex items-center gap-2 rounded-full border px-3 py-1.5 text-xs text-muted-foreground">
             <ShieldCheck className="size-3.5" />
@@ -367,19 +394,28 @@ export default function LandingPage({ onNavigate = () => {} }) {
             </span>
           </div>
         </div>
-        {/* <DashboardPreview /> */}
 
-        <div className="flex items-center justify-center pr-6 sm:pr-10 lg:pr-16">
+        {/* <div className="flex items-center justify-center pr-6 sm:pr-10 lg:pr-16">
           <img
             src="/codebase-risk-illustration.png"
             alt="Glowing laptop illustration representing code analysis and software security"
-            className="h-auto w-full max-w-220.5 scale-110 object-contain lg:scale-[1.5]"
+            className="h-auto w-full max-w-none object-contain"
           />
+        </div> */}
+        
+        <div className="flex h-full w-full items-center justify-center px-4 sm:px-6 lg:px-8">
+          <div className="relative flex h-full w-full items-center justify-center">
+            <video src="/codebase-analysis.mp4" autoPlay muted loop playsInline preload="auto" controls={false} disablePictureInPicture
+              controlsList="nodownload nofullscreen noremoteplayback"
+              className="pointer-events-none block h-full w-full object-contain object-center"
+              aria-label="Codebase Intelligence animated repository analysis"
+            />
+          </div>
         </div>
       </section>
 
       <section className="border-y bg-card/40">
-        <div className="mx-auto grid max-w-7xl grid-cols-2 gap-3 px-4 py-6 sm:px-6 md:grid-cols-3 lg:grid-cols-6 lg:px-8">
+        <div className="grid w-full grid-cols-2 gap-3 px-4 py-6 sm:px-6 md:grid-cols-3 lg:grid-cols-6 lg:px-8">
           {riskDimensions.map(({ name, icon: Icon }) => (
             <div
               key={name}
@@ -393,7 +429,7 @@ export default function LandingPage({ onNavigate = () => {} }) {
       </section>
 
       {/* WHY CODEBASE INTELLIGENCE SECTION */}
-      <section className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
+      <section className="w-full px-4 py-16 sm:px-6 lg:px-8">
         <div className="mb-8 text-center">
           <h2 className="text-2xl font-semibold tracking-tight sm:text-3xl">
             Why Codebase Intelligence &amp; Software Risk Analysis?
@@ -470,7 +506,7 @@ export default function LandingPage({ onNavigate = () => {} }) {
 
       <section
         id="features"
-        className="scroll-mt-24 mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8"
+        className="scroll-mt-24 w-full px-4 py-16 sm:px-6 lg:px-8"
       >
         <SectionTitle
           eyebrow="Features"
@@ -608,8 +644,8 @@ export default function LandingPage({ onNavigate = () => {} }) {
         </div>
       </section>
 
-      <section id="how-it-works" className="scroll-mt-24 border-y bg-card/40">
-        <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
+      {/* <section id="how-it-works" className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="w-full px-4 py-16 sm:px-6 lg:px-8">
           <SectionTitle
             eyebrow="How it works"
             description="From a repository URL to actionable codebase insights in four steps."
@@ -633,9 +669,51 @@ export default function LandingPage({ onNavigate = () => {} }) {
             ))}
           </div>
         </div>
+      </section> */}
+
+      <section id="how-it-works" className="scroll-mt-24 overflow-hidden border-y bg-card/40" >
+        <div className="w-full px-4 py-16 sm:px-6 lg:px-10">
+          <SectionTitle
+            eyebrow="How it works"
+            description="From a repository URL to actionable codebase insights in four steps."
+          >
+            From repository to report in four steps
+          </SectionTitle>
+
+          <div className="workflow-carousel py-6">
+            <div className="workflow-track gap-6">
+              {[...workflowImages, ...workflowImages].map((step, index) => (
+                <article
+                  key={`${step.number}-${index}`}
+                  className="workflow-card w-[min(380px,82vw)] shrink-0"
+                >
+                  <img
+                    src={step.image}
+                    alt={step.title}
+                    loading="lazy"
+                  />
+
+                  <div className="p-5">
+                    <span className="text-xs font-semibold text-muted-foreground">
+                      STEP {step.number}
+                    </span>
+
+                    <h3 className="mt-2 text-lg font-semibold">
+                      {step.title}
+                    </h3>
+
+                    <p className="mt-2 text-sm leading-6 text-muted-foreground">
+                      {step.description}
+                    </p>
+                  </div>
+                </article>
+              ))}
+            </div>
+          </div>
+        </div>
       </section>
 
-      <section className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
+      <section className="w-full px-4 py-16 sm:px-6 lg:px-8">
         <SectionTitle
           eyebrow="Who it helps"
           description="A practical view of code health for the people responsible for building and maintaining software."
@@ -672,7 +750,7 @@ export default function LandingPage({ onNavigate = () => {} }) {
       </section>
 
       <section id="security" className="scroll-mt-24 border-y bg-card/40">
-        <div className="mx-auto grid max-w-7xl gap-8 px-4 py-14 sm:px-6 md:grid-cols-2 md:items-center lg:px-8">
+        <div className="grid w-full gap-8 px-4 py-14 sm:px-6 md:grid-cols-2 md:items-center lg:px-8">
           <div>
             <LockKeyhole className="mb-4 size-7 text-muted-foreground" />
             <h2 className="text-2xl font-semibold tracking-tight">
@@ -775,7 +853,7 @@ export default function LandingPage({ onNavigate = () => {} }) {
       </section>
 
       <footer className="border-t">
-        <div className="mx-auto flex max-w-7xl flex-col gap-3 px-4 py-6 text-xs text-muted-foreground sm:flex-row sm:items-center sm:justify-between sm:px-6 lg:px-8">
+        <div className="flex w-full flex-col gap-3 px-4 py-6 text-xs text-muted-foreground sm:flex-row sm:items-center sm:justify-between sm:px-6 lg:px-8">
           <span>
             © {new Date().getFullYear()} Codebase Intelligence &amp; Software
             Risk Analysis

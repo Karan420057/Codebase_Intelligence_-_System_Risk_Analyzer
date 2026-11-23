@@ -151,7 +151,7 @@ export default function GuestAnalysisPage({ onNavigate = () => {} }) {
         </div>
         </header>
 
-      <div className="mx-auto grid max-w-7xl items-start lg:grid-cols-[220px_minmax(0,1fr)]">
+      <div className="grid w-full items-start lg:grid-cols-[220px_minmax(0,1fr)]">
         <aside className="flex flex-col border-b bg-[#171717] p-4 lg:sticky lg:top-16 lg:h-[calc(100vh-4rem)] lg:self-start lg:border-b-0 lg:border-r">
           <p className="mb-3 px-2 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
             Guest tools
