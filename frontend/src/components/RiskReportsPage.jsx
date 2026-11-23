@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Activity, ChevronDown, ChevronUp, FolderGit2, Users } from "lucide-react";
+import { Activity, Bug, ChevronDown, ChevronUp, FolderGit2, Ruler, Users } from "lucide-react";
 import ComplexityMetrics from "./ComplexityMetrics";
 import CodeChurnMetrics from "./CodeChurnMetrics";
 import DependencyAnalysisPage from "./DependencyAnalysisPage";
@@ -99,13 +99,92 @@ function DeveloperConcentrationCard({ owner, repo, onNavigate }) {
           <div>
             <p className="text-sm text-muted-foreground">Developer Concentration Risk</p>
             <p className="mt-1 text-3xl font-semibold tabular-nums">{loading ? "…" : risk ? score : "—"}</p>
-            {risk && <p className="mt-1 text-sm font-medium">{risk.category}</p>}
           </div>
         </div>
       </div>
-      {risk && (
-        <p className="mt-4 line-clamp-2 text-sm leading-6 text-muted-foreground">{risk.explanation}</p>
-      )}
+    </button>
+  );
+}
+
+function FileSizeRiskCard({ owner, repo, onNavigate }) {
+  const [data, setData] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+
+  useEffect(() => {
+    let active = true;
+    apiRequest(
+      `/api/github/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/file-size`,
+    )
+      .then((result) => active && setData(result))
+      .catch((requestError) => active && setError(requestError.message || "Unable to calculate file size risk."))
+      .finally(() => active && setLoading(false));
+    return () => { active = false };
+  }, [owner, repo]);
+
+  const summary = data?.summary;
+  const score = Number(summary?.fileSizeRiskScore) || 0;
+  const riskLevel = summary?.riskLevel || "Low";
+  const analyzed = summary?.analyzedFiles || 0;
+  const oversized = summary?.oversizedFiles || 0;
+
+  return (
+    <button
+      type="button"
+      onClick={() => onNavigate(`/file-size/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}`)}
+      className="w-full rounded-xl border bg-card p-5 text-left transition-colors hover:border-primary/60 hover:bg-muted/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+      aria-label={`File Size Risk Score ${loading ? "loading" : score}. ${riskLevel}. ${analyzed} analyzed files. ${oversized} oversized files.`}
+    >
+      <div className="flex items-start justify-between gap-4">
+        <div className="flex items-center gap-3">
+          <div className="rounded-lg bg-primary/10 p-3 text-primary"><Ruler className="size-5" /></div>
+          <div>
+            <p className="text-sm text-muted-foreground">File Size Risk</p>
+            <p className="mt-1 text-3xl font-semibold tabular-nums">{loading ? "…" : score}</p>
+          </div>
+        </div>
+      </div>
+      {error && <p className="mt-3 text-xs text-destructive">{error}</p>}
+    </button>
+  );
+}
+
+function BugHistoryRiskCard({ owner, repo, onNavigate }) {
+  const [data, setData] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+
+  useEffect(() => {
+    let active = true;
+    apiRequest(
+      `/api/github/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/bug-history`,
+    )
+      .then((result) => active && setData(result))
+      .catch((requestError) => active && setError(requestError.message || "Unable to calculate bug-history risk."))
+      .finally(() => active && setLoading(false));
+    return () => { active = false };
+  }, [owner, repo]);
+
+  const summary = data?.summary;
+  const score = summary?.dataInsufficient ? "—" : Number(summary?.bugHistoryRiskScore) || 0;
+
+  return (
+    <button
+      type="button"
+      onClick={() => onNavigate(`/bug-history/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}`)}
+      className="w-full rounded-xl border bg-card p-5 text-left transition-colors hover:border-primary/60 hover:bg-muted/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+      aria-label={`Bug History Risk Score ${loading ? "loading" : score}${error ? `. ${error}` : ""}`}
+    >
+      <div className="flex items-start justify-between gap-4">
+        <div className="flex items-center gap-3">
+          <div className="rounded-lg bg-primary/10 p-3 text-primary"><Bug className="size-5" /></div>
+          <div>
+            <p className="text-sm text-muted-foreground">Bug History Risk</p>
+            <p className="mt-1 text-3xl font-semibold tabular-nums">{loading ? "…" : score}</p>
+          </div>
+        </div>
+      </div>
+      {error && <p className="mt-3 text-xs text-destructive">{error}</p>}
     </button>
   );
 }
@@ -185,6 +264,18 @@ export default function RiskReportsPage({
             key={`dependency-risk-${repository.fullName}`}
             owner={repository.owner}
             repo={repository.name}
+          />
+          <FileSizeRiskCard
+            key={`file-size-${repository.fullName}`}
+            owner={repository.owner}
+            repo={repository.name}
+            onNavigate={onNavigate}
+          />
+          <BugHistoryRiskCard
+            key={`bug-history-${repository.fullName}`}
+            owner={repository.owner}
+            repo={repository.name}
+            onNavigate={onNavigate}
           />
           <ComplexityMetrics
             key={`complexity-${repository.fullName}`}

@@ -14,6 +14,11 @@ import {
   analyzeRepositoryDeveloperConcentration,
   getRepositoryDeveloperConcentrationRisk as getDeveloperConcentrationRisk,
 } from '../services/repositoryDeveloperConcentrationAnalysis.js'
+import { analyzeRepositoryFileSize } from '../services/repositoryFileSizeAnalysis.js'
+import {
+  analyzeRepositoryBugHistory,
+  analyzeRepositoryBugHistoryFile,
+} from '../services/repositoryBugHistoryAnalysis.js'
 import { fetchGithubCommits, fetchGithubFile, fetchGithubRepository, isGithubName } from '../services/github.js'
 
 function validateRepositoryName(owner, repo, response) {
@@ -270,5 +275,225 @@ export async function getRepositoryDeveloperConcentrationRisk(request, response)
     repo,
     getDeveloperConcentrationOptions(request.query),
   ))
+}
+
+export async function getRepositoryFileSizeAnalysis(request, response) {
+  const { owner, repo } = request.params
+  if (!validateRepositoryName(owner, repo, response)) return
+  response.json(await analyzeRepositoryFileSize(owner, repo))
+}
+
+export async function getRepositoryFileSizeResource(request, response) {
+  const { owner, repo, resource } = request.params
+  if (!validateRepositoryName(owner, repo, response)) return
+
+  const report = await analyzeRepositoryFileSize(owner, repo)
+  const resources = {
+    summary: report.summary,
+    files: report.files,
+    directories: report.directories,
+    distributions: report.distributions,
+    excluded: report.excludedFiles,
+    methodology: report.methodology,
+  }
+
+  if (resource === 'file') {
+    const path = request.query.path
+    if (
+      typeof path !== 'string'
+      || !path
+      || path.length > 1024
+      || path.split('/').some((part) => !part || part === '.' || part === '..')
+    ) {
+      response.status(400).json({ error: 'Select a valid repository file.' })
+      return
+    }
+    const file = report.files.find((item) => item.path === path)
+    if (!file) {
+      response.status(404).json({ error: 'No file-size metrics were found for this file.' })
+      return
+    }
+    response.json(file)
+    return
+  }
+
+  if (!Object.hasOwn(resources, resource)) {
+    response.status(404).json({ error: 'Select a valid file-size analysis resource.' })
+    return
+  }
+
+  let payload = resources[resource]
+  if (resource === 'files') {
+    const search = typeof request.query.search === 'string'
+      ? request.query.search.trim().toLowerCase()
+      : ''
+    const directory = typeof request.query.directory === 'string'
+      ? request.query.directory
+      : ''
+    const riskLevel = typeof request.query.riskLevel === 'string'
+      ? request.query.riskLevel
+      : ''
+    const sortBy = ['loc', 'physicalLines', 'logicalLines', 'riskScore'].includes(request.query.sortBy)
+      ? request.query.sortBy
+      : 'loc'
+    const sortDirection = request.query.direction === 'asc' ? 'asc' : 'desc'
+
+    payload = [...payload].filter((file) => {
+      const matchesSearch = !search
+        || file.name.toLowerCase().includes(search)
+        || file.path.toLowerCase().includes(search)
+      const fileDirectory = file.path.includes('/')
+        ? file.path.slice(0, file.path.lastIndexOf('/'))
+        : '(root)'
+      const matchesDirectory = !directory || fileDirectory === directory
+      const matchesRisk = !riskLevel || file.riskLevel === riskLevel
+      return matchesSearch && matchesDirectory && matchesRisk
+    })
+    payload.sort((first, second) => {
+      const comparison = first[sortBy] - second[sortBy]
+      const result = Number.isNaN(comparison) ? 0 : comparison
+      return sortDirection === 'asc'
+        ? result || first.path.localeCompare(second.path)
+        : -result || first.path.localeCompare(second.path)
+    })
+
+    const page = Number(request.query.page)
+    const pageSize = Number(request.query.pageSize)
+    const safePage = Number.isInteger(page) && page > 0 ? page : 1
+    const safePageSize = Number.isInteger(pageSize) && pageSize >= 1 && pageSize <= 100
+      ? pageSize
+      : 25
+    const start = (safePage - 1) * safePageSize
+    payload = {
+      files: payload.slice(start, start + safePageSize),
+      total: payload.length,
+      page: safePage,
+      pageSize: safePageSize,
+    }
+  }
+
+  response.json(payload)
+}
+
+function getBugHistoryOptions(query) {
+  return {
+    period: query.period,
+    startDate: query.startDate,
+    endDate: query.endDate,
+  }
+}
+
+export async function getRepositoryBugHistory(request, response) {
+  const { owner, repo } = request.params
+  if (!validateRepositoryName(owner, repo, response)) return
+  response.json(await analyzeRepositoryBugHistory(owner, repo, getBugHistoryOptions(request.query)))
+}
+
+export async function getRepositoryBugHistoryResource(request, response) {
+  const { owner, repo, resource } = request.params
+  if (!validateRepositoryName(owner, repo, response)) return
+
+  const report = await analyzeRepositoryBugHistory(owner, repo, getBugHistoryOptions(request.query))
+  const resources = {
+    summary: report.summary,
+    files: report.files,
+    directories: report.directories,
+    timeline: report.timeline,
+    commits: report.commits,
+  }
+
+  if (resource === 'file') {
+    const path = request.query.path
+    if (
+      typeof path !== 'string'
+      || !path
+      || path.length > 1024
+      || path.split('/').some((part) => !part || part === '.' || part === '..')
+    ) {
+      response.status(400).json({ error: 'Select a valid repository file.' })
+      return
+    }
+    const file = await analyzeRepositoryBugHistoryFile(
+      owner,
+      repo,
+      path,
+      getBugHistoryOptions(request.query),
+    )
+    if (!file) {
+      response.status(404).json({ error: 'No bug-history metrics were found for this file.' })
+      return
+    }
+    response.json(file)
+    return
+  }
+
+  if (!Object.hasOwn(resources, resource)) {
+    response.status(404).json({ error: 'Select a valid bug-history analysis resource.' })
+    return
+  }
+
+  let payload = resources[resource]
+  if (resource === 'files') {
+    const search = typeof request.query.search === 'string'
+      ? request.query.search.trim().toLowerCase()
+      : ''
+    const directory = typeof request.query.directory === 'string'
+      ? request.query.directory
+      : ''
+    const riskLevel = typeof request.query.riskLevel === 'string'
+      ? request.query.riskLevel
+      : ''
+    const evidence = typeof request.query.evidence === 'string'
+      ? request.query.evidence
+      : ''
+    const sortBy = [
+      'bugFixCount', 'confirmedFixCount', 'probableFixCount',
+      'bugChurn', 'lastBugFix', 'riskScore',
+    ].includes(request.query.sortBy)
+      ? request.query.sortBy
+      : 'riskScore'
+
+    payload = [...payload].filter((file) => {
+      const fileDirectory = file.path.includes('/')
+        ? file.path.slice(0, file.path.lastIndexOf('/'))
+        : '(root)'
+      const matchesSearch = !search
+        || file.path.toLowerCase().includes(search)
+        || file.path.split('/').at(-1).toLowerCase().includes(search)
+      const matchesDirectory = !directory || fileDirectory === directory
+      const matchesRisk = !riskLevel || file.riskLevel === riskLevel
+      const matchesEvidence = !evidence
+        || evidence === 'confirmed' && file.confirmedFixCount > 0
+        || evidence === 'probable' && file.probableFixCount > 0
+        || evidence === 'unverified' && file.unverifiedFixCount > 0
+      return matchesSearch && matchesDirectory && matchesRisk && matchesEvidence
+    })
+    const sortDirection = request.query.direction === 'asc' ? 1 : -1
+    payload.sort((first, second) => {
+      let comparison
+      if (sortBy === 'lastBugFix') {
+        comparison = Date.parse(first.lastBugFix || 0) - Date.parse(second.lastBugFix || 0)
+      } else {
+        comparison = (first[sortBy] || 0) - (second[sortBy] || 0)
+      }
+      return comparison * sortDirection || first.path.localeCompare(second.path)
+    })
+
+    const page = Number(request.query.page)
+    const pageSize = Number(request.query.pageSize)
+    const safePage = Number.isInteger(page) && page > 0 ? page : 1
+    const safePageSize = Number.isInteger(pageSize) && pageSize >= 1 && pageSize <= 100
+      ? pageSize
+      : 25
+    const start = (safePage - 1) * safePageSize
+    payload = {
+      files: payload.slice(start, start + safePageSize),
+      total: payload.length,
+      page: safePage,
+      pageSize: safePageSize,
+    }
+  }
+
+  response.json(payload)
 }
 

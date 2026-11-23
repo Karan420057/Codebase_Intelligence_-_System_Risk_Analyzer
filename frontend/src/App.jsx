@@ -18,6 +18,8 @@ import CodeAnalysisPage from './components/CodeAnalysisPage'
 import RiskReportsPage from './components/RiskReportsPage'
 import DependencyAnalysisPage from './components/DependencyAnalysisPage'
 import DeveloperOwnershipAnalysisPage from './components/DeveloperOwnershipAnalysisPage'
+import FileSizeAnalysisPage from './components/FileSizeAnalysisPage'
+import BugHistoryAnalysisPage from './components/BugHistoryAnalysisPage'
 
 function App() {
   const { user, loading, error, refresh, signOut } = useAuth()
@@ -125,6 +127,8 @@ function App() {
   let repositoryRoute = null
   let dependencyRoute = null
   let developerRoute = null
+  let fileSizeRoute = null
+  let bugHistoryRoute = null
   const routeParts = pathname.split('/').filter(Boolean)
   if (routeParts.length === 3 && routeParts[0] === 'repositories') {
     try {
@@ -154,6 +158,26 @@ function App() {
       }
     } catch {
       developerRoute = null
+    }
+  }
+  if (routeParts.length === 3 && routeParts[0] === 'file-size') {
+    try {
+      fileSizeRoute = {
+        owner: decodeURIComponent(routeParts[1]),
+        repo: decodeURIComponent(routeParts[2]),
+      }
+    } catch {
+      fileSizeRoute = null
+    }
+  }
+  if (routeParts.length === 3 && routeParts[0] === 'bug-history') {
+    try {
+      bugHistoryRoute = {
+        owner: decodeURIComponent(routeParts[1]),
+        repo: decodeURIComponent(routeParts[2]),
+      }
+    } catch {
+      bugHistoryRoute = null
     }
   }
 
@@ -285,6 +309,22 @@ function App() {
           key={`${developerRoute.owner}/${developerRoute.repo}`}
           owner={developerRoute.owner}
           repo={developerRoute.repo}
+          onNavigate={navigate}
+        />
+
+      ) : fileSizeRoute && user.role === 'user' ? (
+        <FileSizeAnalysisPage
+          key={`${fileSizeRoute.owner}/${fileSizeRoute.repo}`}
+          owner={fileSizeRoute.owner}
+          repo={fileSizeRoute.repo}
+          onNavigate={navigate}
+        />
+
+      ) : bugHistoryRoute && user.role === 'user' ? (
+        <BugHistoryAnalysisPage
+          key={`${bugHistoryRoute.owner}/${bugHistoryRoute.repo}`}
+          owner={bugHistoryRoute.owner}
+          repo={bugHistoryRoute.repo}
           onNavigate={navigate}
         />
 

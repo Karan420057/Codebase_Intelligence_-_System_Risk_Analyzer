@@ -222,6 +222,21 @@ export async function fetchGithubChurnCommitFiles(owner, repo, sha, page = 1) {
   return payload
 }
 
+export async function fetchGithubBugMetadata(owner, repo) {
+  try {
+    const [issuesResult, pullsResult] = await Promise.all([
+      githubRequest(`/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/issues?state=all&per_page=100`),
+      githubRequest(`/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/pulls?state=closed&per_page=100`),
+    ])
+    return {
+      issues: Array.isArray(issuesResult.payload) ? issuesResult.payload : [],
+      pulls: Array.isArray(pullsResult.payload) ? pullsResult.payload : [],
+    }
+  } catch {
+    return { issues: [], pulls: [], unavailable: true }
+  }
+}
+
 async function fetchGithubContributorCount(owner, repo) {
   const repositoryPath = `/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}`
   const { payload, headers } = await githubRequest(
