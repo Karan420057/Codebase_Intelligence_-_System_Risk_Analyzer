@@ -14,26 +14,47 @@ export default function LoginPage() {
   const [error, setError] = useState('')
   const [submitting, setSubmitting] = useState(false)
 
+  // async function handleSubmit(event) {
+  //   event.preventDefault()
+  //   setError('')
+  //   setSubmitting(true)
+
+  //   try {
+  //     await authenticate('login', { email, password })
+  //   } 
+
+  //   catch (requestError) {
+  //     console.error('[Login Error]', requestError)
+  //     setError(getAuthErrorMessage(requestError, 'login'))
+  //   } finally {
+  //     setSubmitting(false)
+  //   }
+  // }
+
   async function handleSubmit(event) {
-    event.preventDefault()
-    setError('')
-    setSubmitting(true)
+    event.preventDefault();
+
+    if (submitting) return;
+
+    setError('');
+    setSubmitting(true);
 
     try {
-      await authenticate('login', { email, password })
-    } 
-    
-    // catch (requestError) {
-    //   setError(requestError.message)
-    // } finally {
-    //   setSubmitting(false)
-    // }
+      await authenticate('login', {
+        email: email.trim().toLowerCase(),
+        password,
+      });
+    } catch (requestError) {
+      console.error('[Login Error]', {
+        message: requestError.message,
+        status: requestError.response?.status ?? requestError.status,
+        code: requestError.code,
+        name: requestError.name,
+      });
 
-    catch (requestError) {
-      console.error('[Login Error]', requestError)
-      setError(getAuthErrorMessage(requestError, 'login'))
+      setError(getAuthErrorMessage(requestError, 'login'));
     } finally {
-      setSubmitting(false)
+      setSubmitting(false);
     }
   }
 
@@ -99,12 +120,6 @@ export default function LoginPage() {
               </button>
             </div>
           </div>
-
-          {/* {error && (
-            <p className="text-sm text-destructive" role="alert">
-              {error}
-            </p>
-          )} */}
 
           {error && (
             <div

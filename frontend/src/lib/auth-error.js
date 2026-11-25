@@ -2,6 +2,11 @@ export function getAuthErrorMessage(error, action) {
   const status = error?.status
   const code = error?.code
 
+  // Cancelled API request
+  if (code === 'REQUEST_ABORTED') {
+    return 'The authentication request was interrupted. Please try again.'
+  }
+
   // Network or connection problem
   if (status === 0) {
     return "We couldn't connect to the sign-in service. Please check your internet connection and try again."

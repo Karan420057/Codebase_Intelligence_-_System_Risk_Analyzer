@@ -395,15 +395,14 @@ export default function LandingPage({ onNavigate = () => {} }) {
           </div>
         </div>
 
-        {/* <div className="flex items-center justify-center pr-6 sm:pr-10 lg:pr-16">
-          <img
-            src="/codebase-risk-illustration.png"
+        <div className="flex items-center justify-center pr-16 sm:pr-10 lg:pr-5">
+          <img src="/codebase-risk-illustration.png"
             alt="Glowing laptop illustration representing code analysis and software security"
             className="h-auto w-full max-w-none object-contain"
           />
-        </div> */}
+        </div>
         
-        <div className="flex h-full w-full items-center justify-center px-4 sm:px-6 lg:px-8">
+        {/* <div className="flex h-full w-full items-center justify-center px-4 sm:px-6 lg:px-8">
           <div className="relative flex h-full w-full items-center justify-center">
             <video src="/codebase-analysis.mp4" autoPlay muted loop playsInline preload="auto" controls={false} disablePictureInPicture
               controlsList="nodownload nofullscreen noremoteplayback"
@@ -411,7 +410,7 @@ export default function LandingPage({ onNavigate = () => {} }) {
               aria-label="Codebase Intelligence animated repository analysis"
             />
           </div>
-        </div>
+        </div> */}
       </section>
 
       <section className="border-y bg-card/40">
