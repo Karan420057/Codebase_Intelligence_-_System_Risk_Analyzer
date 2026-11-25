@@ -5,6 +5,8 @@ import adminRoutes from './routes/adminRoutes.js'
 import authRoutes from './routes/authRoutes.js'
 import githubRoutes from './routes/githubRoutes.js'
 import repositoryRoutes from './routes/repositoryRoutes.js'
+import codeAnalysisRoutes from './routes/codeAnalysisRoutes.js'
+import riskReportsRoutes from './routes/riskReportsRoutes.js'
 import { createSessionMiddleware } from './middleware/session.js'
 import { errorHandler } from './middleware/errorHandler.js'
 import notificationRoutes from './routes/notificationRoutes.js';
@@ -32,6 +34,8 @@ export function createApp(mongoClient, sessionSecret) {
 
   app.use('/api/auth', authRoutes)
   app.use('/api/repositories', repositoryRoutes)
+  app.use('/api/code-analysis', codeAnalysisRoutes)
+  app.use('/api/risk-reports', riskReportsRoutes)
   app.use('/api/guest/github', guestGithubRoutes)
   app.use('/api/github', githubRoutes)
   app.use('/api/admin', adminRoutes)

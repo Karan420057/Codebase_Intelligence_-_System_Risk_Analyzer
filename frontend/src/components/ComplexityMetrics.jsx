@@ -84,7 +84,7 @@ export default function ComplexityMetrics({ owner, repo }) {
       setDetailsOpen(false);
       try {
         const result = await apiRequest(
-          `/api/github/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/complexity`,
+          `/api/code-analysis/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/complexity`,
         );
         if (active) {
           setData(result);

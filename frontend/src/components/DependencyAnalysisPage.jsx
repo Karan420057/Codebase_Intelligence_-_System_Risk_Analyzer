@@ -70,7 +70,7 @@ export default function DependencyAnalysisPage({ owner, repo, onNavigate, embedd
   useEffect(() => {
     let active = true;
     apiRequest(
-      `/api/github/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/dependency-analysis`,
+      `/api/code-analysis/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/dependency-analysis`,
     )
       .then((result) => {
         if (active) setReport(result);

@@ -32,7 +32,7 @@ export default function BugHistoryAnalysisPage({ owner, repo, onNavigate, embedd
       params.set("startDate", customStart);
       params.set("endDate", customEnd);
     }
-    apiRequest(`/api/github/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/bug-history?${params}`)
+    apiRequest(`/api/risk-reports/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/bug-history?${params}`)
       .then((result) => {
         if (!active) return;
         setReport(result);

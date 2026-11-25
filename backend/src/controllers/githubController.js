@@ -1,4 +1,3 @@
-import Repository from '../models/Repository.js'
 import { analyzeCode, CodeAnalysisError } from '../services/codeAnalysis.js'
 import { analyzeRepositoryDependencies } from '../services/repositoryDependencyAnalysis.js'
 import {
@@ -19,7 +18,7 @@ import {
   analyzeRepositoryBugHistory,
   analyzeRepositoryBugHistoryFile,
 } from '../services/repositoryBugHistoryAnalysis.js'
-import { fetchGithubCommits, fetchGithubFile, fetchGithubRepository, isGithubName } from '../services/github.js'
+import { fetchGithubCommits, fetchGithubFile, isGithubName } from '../services/github.js'
 
 function validateRepositoryName(owner, repo, response) {
   if (!isGithubName(owner) || !isGithubName(repo)) {
@@ -27,38 +26,6 @@ function validateRepositoryName(owner, repo, response) {
     return false
   }
   return true
-}
-
-export async function getRepository(request, response) {
-  const { owner, repo } = request.params
-  if (!validateRepositoryName(owner, repo, response)) return
-
-  const result = await fetchGithubRepository(owner, repo)
-  await Repository.findOneAndUpdate(
-    { userId: request.user.id, githubId: result.repository.id },
-    {
-      $set: {
-        owner: result.repository.owner.login,
-        name: result.repository.name,
-        fullName: result.repository.fullName,
-        url: result.repository.url,
-        description: result.repository.description || '',
-        private: result.repository.private,
-        defaultBranch: result.repository.defaultBranch,
-        language: result.repository.language,
-        stars: result.repository.stars,
-        contributorCount: result.repository.contributorCount,
-        forks: result.repository.forks,
-        watchers: result.repository.watchers,
-        openIssues: result.repository.openIssues,
-        size: result.repository.size,
-        pushedAt: result.repository.pushedAt,
-        topics: result.repository.topics,
-      },
-    },
-    { upsert: true, runValidators: true, setDefaultsOnInsert: true },
-  )
-  response.json(result)
 }
 
 export async function getCommits(request, response) {

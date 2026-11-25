@@ -207,7 +207,7 @@ export default function CodeChurnMetrics({ owner, repo }) {
     if (!owner || !repo || !customRangeReady) return undefined;
     let active = true;
     apiRequest(
-      `/api/github/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/churn?${query}`,
+      `/api/code-analysis/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/churn?${query}`,
     )
       .then((result) => {
         if (!active) return;
@@ -237,7 +237,7 @@ export default function CodeChurnMetrics({ owner, repo }) {
     params.set("path", selectedPath);
 
     apiRequest(
-      `/api/github/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/churn/file?${params}`,
+      `/api/code-analysis/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/churn/file?${params}`,
     )
       .then((result) => {
         if (active) {

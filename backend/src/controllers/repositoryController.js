@@ -1,4 +1,45 @@
 import Repository from '../models/Repository.js'
+import { fetchGithubRepository, isGithubName } from '../services/github.js'
+
+function validateRepositoryName(owner, repo, response) {
+  if (!isGithubName(owner) || !isGithubName(repo)) {
+    response.status(400).json({ error: 'Enter a valid GitHub owner and repository name.' })
+    return false
+  }
+  return true
+}
+
+export async function getRepository(request, response) {
+  const { owner, repo } = request.params
+  if (!validateRepositoryName(owner, repo, response)) return
+
+  const result = await fetchGithubRepository(owner, repo)
+  await Repository.findOneAndUpdate(
+    { userId: request.user.id, githubId: result.repository.id },
+    {
+      $set: {
+        owner: result.repository.owner.login,
+        name: result.repository.name,
+        fullName: result.repository.fullName,
+        url: result.repository.url,
+        description: result.repository.description || '',
+        private: result.repository.private,
+        defaultBranch: result.repository.defaultBranch,
+        language: result.repository.language,
+        stars: result.repository.stars,
+        contributorCount: result.repository.contributorCount,
+        forks: result.repository.forks,
+        watchers: result.repository.watchers,
+        openIssues: result.repository.openIssues,
+        size: result.repository.size,
+        pushedAt: result.repository.pushedAt,
+        topics: result.repository.topics,
+      },
+    },
+    { upsert: true, runValidators: true, setDefaultsOnInsert: true },
+  )
+  response.json(result)
+}
 
 export async function listRepositories(request, response) {
   const repositories = await Repository.find({ userId: request.user.id })

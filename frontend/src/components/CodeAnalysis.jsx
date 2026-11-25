@@ -181,7 +181,7 @@ export default function CodeAnalysis({ owner, repo, branch }) {
 
       try {
         const result = await apiRequest(
-          `/api/github/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/analysis`,
+          `/api/code-analysis/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/analysis`,
         );
 
         if (active) {

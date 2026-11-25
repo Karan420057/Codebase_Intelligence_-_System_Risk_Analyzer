@@ -107,7 +107,7 @@ export default function RepositoryWorkspace({
     async function loadRepository() {
       try {
         const result = await apiRequest(
-          `/api/github/${encodeURIComponent(routeOwner)}/${encodeURIComponent(routeRepo)}`
+          `/api/repositories/${encodeURIComponent(routeOwner)}/${encodeURIComponent(routeRepo)}`
         );
 
         if (!active) return;
@@ -200,7 +200,7 @@ export default function RepositoryWorkspace({
     try {
 
       const result = await apiRequest(
-        `/api/github/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}`
+        `/api/repositories/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}`
       );
 
       setRepositoryData(result);
@@ -235,7 +235,7 @@ export default function RepositoryWorkspace({
 
     try {
       const result = await apiRequest(
-        `/api/github/${encodeURIComponent(activeRepositoryData.repository.owner.login)}/${encodeURIComponent(activeRepositoryData.repository.name)}/file?${query}`
+        `/api/code-analysis/${encodeURIComponent(activeRepositoryData.repository.owner.login)}/${encodeURIComponent(activeRepositoryData.repository.name)}/file?${query}`
       );
       if (fileRequestIdRef.current === requestId) {
         setSelectedFile(result);
@@ -266,7 +266,7 @@ export default function RepositoryWorkspace({
     const { owner, name } = activeRepositoryData.repository;
     try {
       const result = await apiRequest(
-        `/api/github/${encodeURIComponent(owner.login)}/${encodeURIComponent(name)}/commits?page=${nextPage}`
+        `/api/code-analysis/${encodeURIComponent(owner.login)}/${encodeURIComponent(name)}/commits?page=${nextPage}`
       );
       setRepositoryData((current) => ({
         ...current,

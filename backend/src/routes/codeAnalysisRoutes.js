@@ -1,0 +1,28 @@
+import express from 'express'
+import {
+  getCommits,
+  getFile,
+  getRepositoryDependencyAnalysis,
+  getRepositoryDependencyAnalysisDetail,
+  getRepositoryDependencyAnalysisResource,
+  getRepositoryComplexity,
+  getRepositoryChurn,
+  getRepositoryFileChurn,
+  getRepositoryDeveloperConcentration,
+} from '../controllers/githubController.js'
+import { requireAuth } from '../middleware/auth.js'
+import { githubRateLimit } from '../middleware/rateLimiters.js'
+
+const router = express.Router()
+
+router.get('/:owner/:repo/commits', requireAuth, githubRateLimit, getCommits)
+router.get('/:owner/:repo/file', requireAuth, githubRateLimit, getFile)
+router.get('/:owner/:repo/analysis', requireAuth, githubRateLimit, getRepositoryDependencyAnalysis)
+router.get('/:owner/:repo/dependency-analysis', requireAuth, githubRateLimit, getRepositoryDependencyAnalysisDetail)
+router.get('/:owner/:repo/dependency-analysis/:resource', requireAuth, githubRateLimit, getRepositoryDependencyAnalysisResource)
+router.get('/:owner/:repo/complexity', requireAuth, githubRateLimit, getRepositoryComplexity)
+router.get('/:owner/:repo/churn', requireAuth, githubRateLimit, getRepositoryChurn)
+router.get('/:owner/:repo/churn/file', requireAuth, githubRateLimit, getRepositoryFileChurn)
+router.get('/:owner/:repo/developer-concentration', requireAuth, githubRateLimit, getRepositoryDeveloperConcentration)
+
+export default router

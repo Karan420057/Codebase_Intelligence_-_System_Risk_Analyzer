@@ -14,7 +14,7 @@ function DependencyRiskCard({ owner, repo }) {
   useEffect(() => {
     let active = true;
     apiRequest(
-      `/api/github/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/dependency-risk`,
+      `/api/risk-reports/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/dependency-risk`,
     )
       .then((result) => {
         if (active) setData(result);
@@ -76,7 +76,7 @@ function DeveloperConcentrationCard({ owner, repo, onNavigate }) {
   useEffect(() => {
     let active = true;
     apiRequest(
-      `/api/github/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/developer-concentration/risk`,
+      `/api/risk-reports/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/developer-concentration/risk`,
     )
       .then((result) => active && setData(result))
       .catch((requestError) => active && setError(requestError.message || "Unable to calculate developer concentration risk."))
@@ -114,7 +114,7 @@ function FileSizeRiskCard({ owner, repo, onNavigate }) {
   useEffect(() => {
     let active = true;
     apiRequest(
-      `/api/github/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/file-size`,
+      `/api/risk-reports/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/file-size`,
     )
       .then((result) => active && setData(result))
       .catch((requestError) => active && setError(requestError.message || "Unable to calculate file size risk."))
@@ -157,7 +157,7 @@ function BugHistoryRiskCard({ owner, repo, onNavigate }) {
   useEffect(() => {
     let active = true;
     apiRequest(
-      `/api/github/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/bug-history`,
+      `/api/risk-reports/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/bug-history`,
     )
       .then((result) => active && setData(result))
       .catch((requestError) => active && setError(requestError.message || "Unable to calculate bug-history risk."))

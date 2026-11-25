@@ -37,7 +37,7 @@ export default function DeveloperOwnershipAnalysisPage({ owner, repo, onNavigate
       params.set("startDate", customStart);
       params.set("endDate", customEnd);
     }
-    apiRequest(`/api/github/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/developer-concentration?${params}`)
+    apiRequest(`/api/code-analysis/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/developer-concentration?${params}`)
       .then((result) => active && setReport(result))
       .catch((requestError) => active && setError(requestError.message || "Unable to load developer ownership analysis."))
       .finally(() => active && setLoading(false));

@@ -55,7 +55,7 @@ export default function FileSizeAnalysisPage({ owner, repo, onNavigate, embedded
     let active = true;
     setLoading(true);
     setError("");
-    apiRequest(`/api/github/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/file-size`)
+    apiRequest(    `/api/risk-reports/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/file-size`)
       .then((result) => {
         if (!active) return;
         setData(result);
