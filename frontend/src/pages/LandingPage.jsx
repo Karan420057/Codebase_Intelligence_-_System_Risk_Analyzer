@@ -79,29 +79,6 @@ const faqs = [
   },
 ];
 
-const steps = [
-  [
-    "01",
-    "Enter a repository",
-    "Paste the URL of a public GitHub repository or connect an authorized private repository.",
-  ],
-  [
-    "02",
-    "Retrieve the codebase",
-    "The platform retrieves repository metadata, source files, commit information and dependency data.",
-  ],
-  [
-    "03",
-    "Analyze software risk",
-    "Code structure, complexity, dependencies and repository history are evaluated across the available risk dimensions.",
-  ],
-  [
-    "04",
-    "Review findings",
-    "Explore the risk summary, inspect relevant files and use the findings to guide maintenance work.",
-  ],
-];
-
 function SectionTitle({ eyebrow, children, description }) {
   return (
     <div className="mb-8 max-w-3xl">
@@ -118,100 +95,6 @@ function SectionTitle({ eyebrow, children, description }) {
           {description}
         </p>
       )}
-    </div>
-  );
-}
-
-function DashboardPreview() {
-  return (
-    <div className="rounded-xl border bg-card p-3 shadow-sm sm:p-4">
-      <div className="mb-3 flex items-center justify-between border-b pb-3">
-        <div className="flex items-center gap-2">
-          <div className="flex size-7 items-center justify-center rounded-md bg-primary text-primary-foreground">
-            <Code2 className="size-4" />
-          </div>
-          <div>
-            <p className="text-xs font-semibold">Codebase Intelligence</p>
-            <p className="text-[10px] text-muted-foreground">
-              Workspace preview
-            </p>
-          </div>
-        </div>
-        <span className="rounded-md border px-2 py-1 text-[10px] text-muted-foreground">
-          Example view
-        </span>
-      </div>
-
-      <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-        {[
-          ["Repository", "facebook/react"],
-          ["Files scanned", "Source files"],
-          ["Analysis", "Code structure"],
-          ["Status", "Ready to inspect"],
-        ].map(([label, value]) => (
-          <div
-            key={label}
-            className="min-w-0 rounded-lg border bg-background p-3"
-          >
-            <p className="text-[10px] text-muted-foreground">{label}</p>
-            <p className="mt-1 truncate text-xs font-semibold">{value}</p>
-          </div>
-        ))}
-      </div>
-
-      <div className="mt-3 rounded-lg border bg-background p-3">
-        <div className="mb-3 flex items-center justify-between">
-          <p className="text-xs font-semibold">Risk dimensions</p>
-          <span className="text-[10px] text-muted-foreground">
-            Analysis overview
-          </span>
-        </div>
-        <div className="space-y-3">
-          {riskDimensions.map((item, index) => {
-            const Icon = item.icon;
-            return (
-              <div key={item.name} className="flex items-center gap-2">
-                <Icon className="size-3.5 shrink-0 text-muted-foreground" />
-                <span className="w-32 shrink-0 text-[11px]">{item.name}</span>
-                <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-muted">
-                  <div
-                    className="h-full rounded-full bg-primary"
-                    style={{ width: `${[72, 58, 66, 48, 40, 62][index]}%` }}
-                  />
-                </div>
-              </div>
-            );
-          })}
-        </div>
-      </div>
-
-      <div className="mt-3 grid grid-cols-2 gap-2">
-        <div className="rounded-lg border p-3">
-          <div className="mb-2 flex items-center gap-2">
-            <FolderGit2 className="size-4 text-muted-foreground" />
-            <p className="text-xs font-semibold">Repository structure</p>
-          </div>
-          <div className="space-y-1.5 text-[10px] text-muted-foreground">
-            <p>src/</p>
-            <p className="pl-3">components/</p>
-            <p className="pl-3">services/</p>
-            <p className="pl-3">routes/</p>
-          </div>
-        </div>
-        <div className="rounded-lg border p-3">
-          <div className="mb-2 flex items-center gap-2">
-            <Activity className="size-4 text-muted-foreground" />
-            <p className="text-xs font-semibold">Code insights</p>
-          </div>
-          <p className="text-[10px] leading-5 text-muted-foreground">
-            Review code structure, dependency relationships and repository
-            activity in one workspace.
-          </p>
-        </div>
-      </div>
-      <p className="mt-3 text-center text-[10px] text-muted-foreground">
-        Illustrative interface preview — not live repository results
-      </p>
     </div>
   );
 }
@@ -250,15 +133,6 @@ export default function LandingPage({ onNavigate = () => {} }) {
     document
       .getElementById(id)
       ?.scrollIntoView({ behavior: "smooth", block: "start" });
-  }
-
-  function selectSection(id) {
-    setActiveSection(id);
-
-    document.getElementById(`guest-${id}`)?.scrollIntoView({
-      behavior: "smooth",
-      block: "start",
-    });
   }
 
   return (
