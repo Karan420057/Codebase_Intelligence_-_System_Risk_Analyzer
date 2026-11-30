@@ -1,9 +1,10 @@
-import { useTheme } from "next-themes";
+// import { useTheme } from "next-themes";
+import { useTheme } from "../../lib/theme-provider.jsx";
 import { useEffect, useState, useCallback } from "react";
 import { Bell, Languages, Moon, Sun, ChevronDown, LogOut, Settings, UserRound, } from "lucide-react";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger, } from "@/components/ui/dropdown-menu";
-import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Separator } from "@/components/ui/separator";
 import { useLanguage } from '../../lib/i18n.jsx';
 import NotificationPanel from '../notifications/NotificationPanel';
@@ -16,7 +17,8 @@ export default function AppNavbar({
   signingOut = false,
   onNavigate,
 }) {
-  const { theme, setTheme } = useTheme();
+  // const { theme, setTheme } = useTheme();
+  const { resolvedTheme, setTheme } = useTheme();
   const [mounted, setMounted] = useState(false);
   const { language, setLanguage, t } = useLanguage();
   const [languageOpen, setLanguageOpen] = useState(false);
@@ -27,7 +29,7 @@ export default function AppNavbar({
     setMounted(true);
   }, []);
 
-  const isDark = mounted && theme === "dark";
+  const isDark = mounted && resolvedTheme === "dark";
 
   function toggleTheme() {
     setTheme(isDark ? "light" : "dark");
@@ -203,6 +205,7 @@ export default function AppNavbar({
             aria-label="Open profile menu"
           >
             <Avatar className="size-8">
+              {user?.portrait && <AvatarImage src={user.portrait} alt="" />}
               <AvatarFallback className="bg-primary/10 font-semibold text-primary">
                 {(user?.name || user?.email || role).slice(0, 1).toUpperCase()}
               </AvatarFallback>

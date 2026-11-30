@@ -12,7 +12,8 @@ import CodeAnalysis from './components/CodeAnalysis'
 import RepositoryWorkspace from './components/RepositoryWorkspace'
 import { apiRequest } from './lib/api'
 import { useAuth } from './lib/use-auth'
-import Profile from './pages/Profile';
+import UserProfile from './pages/Profile';
+import AdminProfile from './pages/AdminProfile';
 import Settings from './pages/Settings';
 import CodeAnalysisPage from './components/CodeAnalysisPage'
 import RiskReportsPage from './components/RiskReportsPage'
@@ -22,7 +23,7 @@ import FileSizeAnalysisPage from './components/FileSizeAnalysisPage'
 import BugHistoryAnalysisPage from './components/BugHistoryAnalysisPage'
 
 function App() {
-  const { user, loading, error, refresh, signOut } = useAuth()
+  const { user, loading, error, refresh, signOut, syncProfile } = useAuth()
   const [signOutError, setSignOutError] = useState('')
   const [signingOut, setSigningOut] = useState(false)
   const [pathname, setPathname] = useState(window.location.pathname)
@@ -261,6 +262,8 @@ function App() {
     }
   }
 
+  const ProfilePage = user.role === 'admin' ? AdminProfile : UserProfile;
+
   return (
     <DashboardLayout
       role={user.role}
@@ -278,7 +281,7 @@ function App() {
       )}
 
       {pathname === '/profile' ? (
-        <Profile />
+       <ProfilePage key={user.id} onNavigate={navigate} onSaved={syncProfile} />
       ) : pathname === '/settings' ? (
         <Settings role={user.role} />
 

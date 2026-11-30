@@ -4,6 +4,7 @@ export function toPublicUser(user) {
   return {
     id: String(user._id ?? user.id),
     name: user.name,
+    portrait: user.portrait || '',
     email: user.email,
     role: user.role,
     status: user.status ?? "active",
@@ -24,26 +25,6 @@ export function validatePassword(password) {
 export function validateNewPassword(password) {
   return validatePassword(password) && Array.from(password).length >= 12
 }
-
-// export function regenerateSession(request, userId) {
-//   return new Promise((resolve, reject) => {
-//     request.session.regenerate((regenerateError) => {
-//       if (regenerateError) {
-//         reject(regenerateError)
-//         return
-//       }
-
-//       request.session.userId = userId
-//       request.session.save((saveError) => {
-//         if (saveError) {
-//           reject(saveError)
-//           return
-//         }
-//         resolve()
-//       })
-//     })
-//   })
-// }
 
 
 export async function regenerateSession(request, userId) {

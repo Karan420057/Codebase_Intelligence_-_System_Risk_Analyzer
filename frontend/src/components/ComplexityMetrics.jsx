@@ -1,15 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import {
-  Activity,
-  BarChart3,
-  FileCode2,
-  Gauge,
-  ChevronDown,
-  ChevronUp,
-  Layers3,
-  ListTree,
-  Ruler,
-} from "lucide-react";
+import { Activity, BarChart3, FileCode2, Gauge, ChevronDown, ChevronUp, Layers3, ListTree, Ruler } from "lucide-react";
 import { apiRequest } from "../lib/api";
 
 function formatMetric(value, digits = 1) {

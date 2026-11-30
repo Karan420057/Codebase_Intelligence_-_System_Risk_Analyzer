@@ -29,6 +29,7 @@ export function createApp(mongoClient, sessionSecret) {
       credentials: true,
     }),
   );
+   app.patch('/api/profile', express.json({ limit: '192kb' }))
   app.use(express.json({ limit: '10kb' }))
   app.use(createSessionMiddleware(mongoClient, sessionSecret))
 

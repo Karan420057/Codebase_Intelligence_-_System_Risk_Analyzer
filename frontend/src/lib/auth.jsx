@@ -114,13 +114,19 @@ export function AuthProvider({ children }) {
     }
   }, [])
 
+  const syncProfile = useCallback((profile) => {
+    setUser(current => current?.id === profile.id
+      ? { ...current, name: profile.name, portrait: profile.portrait }
+      : current);
+  }, []);
+
   const signOut = useCallback(async () => {
     await apiRequest('/api/auth/logout', { method: 'POST' })
     setUser(null)
   }, [])
 
   return (
-    <AuthContext.Provider value={{ user, loading, error, refresh, authenticate, signOut }}>
+    <AuthContext.Provider value={{ user, loading, error, refresh, authenticate, signOut, syncProfile }}>
       {children}
     </AuthContext.Provider>
   )

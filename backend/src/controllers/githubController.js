@@ -1,24 +1,22 @@
+import Repository from '../models/Repository.js'
 import { analyzeCode, CodeAnalysisError } from '../services/codeAnalysis.js'
 import { analyzeRepositoryDependencies } from '../services/repositoryDependencyAnalysis.js'
-import {
-  getRepositoryDependencyReport,
-  getRepositoryDependencyRisk,
-} from '../services/repositoryDependencyRiskAnalysis.js'
+import { getRepositoryDependencyReport, getRepositoryDependencyRisk } from '../services/repositoryDependencyRiskAnalysis.js'
 import { analyzeRepositoryComplexity } from '../services/repositoryComplexityAnalysis.js'
-import {
-  analyzeRepositoryChurn,
-  analyzeRepositoryFileChurn,
-} from '../services/repositoryChurnAnalysis.js'
-import {
-  analyzeRepositoryDeveloperConcentration,
-  getRepositoryDeveloperConcentrationRisk as getDeveloperConcentrationRisk,
-} from '../services/repositoryDeveloperConcentrationAnalysis.js'
+import { analyzeRepositoryChurn, analyzeRepositoryFileChurn } from '../services/repositoryChurnAnalysis.js'
+import { analyzeRepositoryDeveloperConcentration, getRepositoryDeveloperConcentrationRisk as getDeveloperConcentrationRisk } from '../services/repositoryDeveloperConcentrationAnalysis.js'
 import { analyzeRepositoryFileSize } from '../services/repositoryFileSizeAnalysis.js'
-import {
-  analyzeRepositoryBugHistory,
-  analyzeRepositoryBugHistoryFile,
-} from '../services/repositoryBugHistoryAnalysis.js'
+import { analyzeRepositoryBugHistory, analyzeRepositoryBugHistoryFile } from '../services/repositoryBugHistoryAnalysis.js'
 import { fetchGithubCommits, fetchGithubFile, isGithubName } from '../services/github.js'
+
+async function rememberReport(request, type, level = null) {
+  const { owner, repo } = request.params
+  await Repository.updateOne(
+    { userId: request.user._id, fullName: `${owner}/${repo}` },
+    { $set: { [`profileReports.${type}`]: { at: new Date(), level } } },
+    { timestamps: false, collation: { locale: 'en', strength: 2 } },
+  )
+}
 
 function validateRepositoryName(owner, repo, response) {
   if (!isGithubName(owner) || !isGithubName(repo)) {
@@ -102,14 +100,20 @@ export async function getRepositoryDependencyRiskScore(request, response) {
   const { owner, repo } = request.params
   if (!validateRepositoryName(owner, repo, response)) return
 
-  response.json(await getRepositoryDependencyRisk(owner, repo))
+  const result = await getRepositoryDependencyRisk(owner, repo)
+  await rememberReport(request, 'Dependency', result.summary?.analyzedFiles ? result.risk?.category : null)
+  response.json(result)
+  // response.json(await getRepositoryDependencyRisk(owner, repo))
 }
 
 export async function getRepositoryDependencyAnalysisDetail(request, response) {
   const { owner, repo } = request.params
   if (!validateRepositoryName(owner, repo, response)) return
 
-  response.json(await getRepositoryDependencyReport(owner, repo))
+  const result = await getRepositoryDependencyReport(owner, repo)
+  await rememberReport(request, 'Dependency', result.summary?.analyzedFiles ? result.risk?.category : null)
+  response.json(result)
+  // response.json(await getRepositoryDependencyReport(owner, repo))
 }
 
 export async function getRepositoryDependencyAnalysisResource(request, response) {
@@ -171,6 +175,7 @@ export async function getRepositoryComplexity(request, response) {
   if (!validateRepositoryName(owner, repo, response)) return
 
   const result = await analyzeRepositoryComplexity(owner, repo)
+  await rememberReport(request, 'Complexity')
   response.json(result)
 }
 
@@ -195,6 +200,7 @@ export async function getRepositoryChurn(request, response) {
     repo,
     getChurnOptions(request.query),
   )
+  await rememberReport(request, 'Churn')
   response.json(result)
 }
 
@@ -237,17 +243,21 @@ export async function getRepositoryDeveloperConcentrationRisk(request, response)
   const { owner, repo } = request.params
   if (!validateRepositoryName(owner, repo, response)) return
 
-  response.json(await getDeveloperConcentrationRisk(
+  const result = await getDeveloperConcentrationRisk(
     owner,
     repo,
     getDeveloperConcentrationOptions(request.query),
-  ))
+  )
+  if (!Object.keys(request.query).length) await rememberReport(request, 'Ownership', result.summary?.eligibleFiles ? result.risk?.category : null)
+  response.json(result)
 }
 
 export async function getRepositoryFileSizeAnalysis(request, response) {
   const { owner, repo } = request.params
   if (!validateRepositoryName(owner, repo, response)) return
-  response.json(await analyzeRepositoryFileSize(owner, repo))
+  const result = await analyzeRepositoryFileSize(owner, repo)
+  await rememberReport(request, 'File size', result.summary?.analyzedFiles ? result.summary.riskLevel : null)
+  response.json(result)
 }
 
 export async function getRepositoryFileSizeResource(request, response) {
@@ -353,7 +363,9 @@ function getBugHistoryOptions(query) {
 export async function getRepositoryBugHistory(request, response) {
   const { owner, repo } = request.params
   if (!validateRepositoryName(owner, repo, response)) return
-  response.json(await analyzeRepositoryBugHistory(owner, repo, getBugHistoryOptions(request.query)))
+  const result = await analyzeRepositoryBugHistory(owner, repo, getBugHistoryOptions(request.query))
+  if (!Object.keys(request.query).length) await rememberReport(request, 'Bug history', result.summary?.dataInsufficient ? null : result.summary?.riskLevel)
+  response.json(result)
 }
 
 export async function getRepositoryBugHistoryResource(request, response) {

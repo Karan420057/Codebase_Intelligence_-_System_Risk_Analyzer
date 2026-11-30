@@ -40,6 +40,18 @@ const repositorySchema = new mongoose.Schema(
       type: String,
       required: true,
     },
+    favorite: { 
+      type: Boolean, 
+      default: false 
+    },
+    languageBytes: {
+      type: [{ _id: false, name: String, bytes: Number }],
+      default: undefined,
+    },
+    profileReports: {
+      type: Map,
+      of: new mongoose.Schema({ at: Date, level: String }, { _id: false }),
+    },
     language: {
       type: String,
       default: null,

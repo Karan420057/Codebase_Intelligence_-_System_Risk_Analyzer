@@ -9,6 +9,33 @@ const userSchema = new mongoose.Schema(
       minlength: 2,
       maxlength: 80,
     },
+    bio: { 
+      type: String, 
+      trim: true, 
+      maxlength: 240, 
+      default: "" 
+    },
+    location: { 
+      type: String, 
+      trim: true, 
+      maxlength: 80, 
+      default: "" 
+    },
+    portrait: { 
+      type: String, 
+      maxlength: 6200, 
+      default: "" 
+    },
+    profileEditedAt: {
+       type: Date, 
+      default: null 
+    },
+    coverImage: { 
+      type: String, 
+      maxlength: 180000, 
+      default: "", 
+      select: false 
+    },
     email: {
       type: String,
       required: true,

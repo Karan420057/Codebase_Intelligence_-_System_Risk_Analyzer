@@ -1,25 +1,5 @@
 import { useState } from "react";
-import {
-  Activity,
-  ArrowDown,
-  ArrowRight,
-  ArrowUpRight,
-  Bot,
-  Boxes,
-  Check,
-  ChevronDown,
-  Code2,
-  FileCode2,
-  FileSearch,
-  FolderGit2,
-  GitBranch,
-  GitCommitHorizontal,
-  LockKeyhole,
-  Search,
-  ShieldCheck,
-  Users,
-  Workflow,
-} from "lucide-react";
+import { Activity, ArrowDown, ArrowRight, ArrowUpRight, Bot, Boxes, Check, ChevronDown, Code2, FileCode2, FileSearch, FolderGit2, GitBranch, GitCommitHorizontal, LockKeyhole, Search, ShieldCheck, Users, Workflow } from "lucide-react";
 
 const riskDimensions = [
   {

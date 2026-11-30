@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { useTheme } from 'next-themes';
+import { useTheme } from '../lib/theme-provider.jsx';
 import { apiRequest } from '../lib/api';
 import { useLanguage } from '../lib/i18n.jsx';
 

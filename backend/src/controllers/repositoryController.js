@@ -26,6 +26,7 @@ export async function getRepository(request, response) {
         private: result.repository.private,
         defaultBranch: result.repository.defaultBranch,
         language: result.repository.language,
+        languageBytes: result.languages,
         stars: result.repository.stars,
         contributorCount: result.repository.contributorCount,
         forks: result.repository.forks,

@@ -1,18 +1,4 @@
-import {
-  Bot,
-  Activity,
-  Boxes,
-  ChevronLeft,
-  ChevronRight,
-  CircleHelp,
-  Code2,
-  FileSearch,
-  FolderGit2,
-  LayoutDashboard,
-  Settings,
-  ShieldCheck,
-  Users,
-} from "lucide-react";
+import { Bot, Activity, Boxes, ChevronLeft, ChevronRight, CircleHelp, Code2, FileSearch, FolderGit2, LayoutDashboard, Settings, ShieldCheck, Users } from "lucide-react";
 import { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
@@ -42,7 +28,13 @@ export default function AppSidebar({
   repositories = [],
   onNavigate = () => {},
 }) {
-  const [collapsed, setCollapsed] = useState(false);
+  const [collapsed, setCollapsed] = useState(() => window.matchMedia("(max-width: 639px)").matches);
+  useEffect(() => {
+    const small = window.matchMedia("(max-width: 639px)");
+    const resize = () => setCollapsed(small.matches);
+    small.addEventListener("change", resize);
+    return () => small.removeEventListener("change", resize);
+  }, []);
   const [repositoriesExpanded, setRepositoriesExpanded] = useState(false);
   const { t } = useLanguage();
   const items = role === "admin" ? adminItems : userItems;
@@ -56,7 +48,7 @@ export default function AppSidebar({
   return (
     <aside
       className={`sticky top-16 z-30 flex h-[calc(100dvh-4rem)] shrink-0 flex-col border-r bg-sidebar text-sidebar-foreground transition-[width] duration-200 ${
-        collapsed ? "w-17" : "w-60"
+        collapsed ? "w-17" : "w-60 max-sm:fixed max-sm:left-0"
       }`}
     >
       <div className="flex items-center justify-between gap-2 px-3 py-4">
@@ -107,7 +99,7 @@ export default function AppSidebar({
                 ? currentPath === "/risk-reports" || currentPath.startsWith("/dependency-analysis/")
                   : key === "platformSettings"
                     ? currentPath === "/settings"
-                    : target === "/" && currentPath === "/";
+                    : currentPath === target;
 
           return (
             <div key={key}>

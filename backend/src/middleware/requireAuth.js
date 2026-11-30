@@ -11,7 +11,9 @@ export const requireAuth = asyncHandler(async (request, response, next) => {
     });
   }
 
-  const user = await User.findById(userId);
+  const query = User.findById(userId);
+  if (request.baseUrl === "/api/profile" && request.path === "/") query.select("+coverImage");
+  const user = await query;
 
   if (!user) {
     return response.status(401).json({

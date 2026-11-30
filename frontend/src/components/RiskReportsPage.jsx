@@ -195,7 +195,7 @@ export default function RiskReportsPage({
   repositoriesError = "",
   onNavigate = () => {},
 }) {
-  const [selectedRepository, setSelectedRepository] = useState("");
+  const [selectedRepository, setSelectedRepository] = useState(() => new URLSearchParams(window.location.search).get("repo") || "");
 
   const repository = repositories.find(
     (item) => item.fullName === selectedRepository,
