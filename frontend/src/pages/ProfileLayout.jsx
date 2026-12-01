@@ -1,5 +1,5 @@
 import { Pencil } from 'lucide-react';
-import { useLanguage } from '../lib/i18n.jsx';
+import { useLanguage } from '../providers/i18n.jsx';
 
 export function ProfileBanner({ profile, onEdit }) {
   const { t } = useLanguage();

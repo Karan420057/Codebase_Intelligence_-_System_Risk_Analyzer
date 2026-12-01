@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { apiRequest } from "../lib/api";
-import { useLanguage } from "../lib/i18n.jsx";
+import { useLanguage } from "../providers/i18n.jsx";
 
 async function prepareImage(file, key) {
   if (

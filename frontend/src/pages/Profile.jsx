@@ -1,10 +1,11 @@
 import { useEffect, useState } from "react";
-import { Activity, ChartPie, ChevronRight, FolderGit2, Pencil, ShieldCheck, Star } from "lucide-react";
+import { createPortal } from "react-dom";
+import { Activity, ChartPie, ChevronRight, FolderGit2, ShieldCheck, Star } from "lucide-react";
 import { apiRequest } from "../lib/api";
-import { useLanguage } from "../lib/i18n.jsx";
+import { useLanguage } from "../providers/i18n.jsx";
 import { ProfileBanner, ProfileCard as Card } from "./ProfileLayout";
 import ProfileEditor from "./ProfileEditor";
-import { summarize } from "./profileMetrics";
+import { summarize } from "../lib/profileMetrics";
 
 const muted = "text-sm text-muted-foreground";
 const action =
@@ -26,6 +27,7 @@ const date = (value) =>
   });
 
 function Languages({ metrics, count }) {
+  const [active, setActive] = useState(null);
   const { languages, languageCoverage } = metrics;
   const parts = languages.slice(0, 5);
   if (languages.length > 5)
@@ -34,29 +36,44 @@ function Languages({ metrics, count }) {
       languages.slice(5).reduce((sum, item) => sum + item[1], 0),
     ]);
   const total = parts.reduce((sum, item) => sum + item[1], 0);
-  let end = 0;
-  const gradient = [];
-  for (const [i, [, value]] of parts.entries()) {
-    const start = end;
-    end += (value / total) * 100;
-    gradient.push(colors[i] + " " + start + "% " + end + "%");
+  let start = 0;
+  const segments = [];
+  for (const [name, bytes] of parts) {
+    const share = bytes / total * 100;
+    segments.push({ name, start, share });
+    start += share;
   }
   return (
     <Card title="Repository languages">
       {total > 0 && (
         <div className="flex flex-wrap items-center gap-5">
-          <div
-            aria-hidden="true"
-            className="grid size-24 place-items-center rounded-full"
-            style={{ background: "conic-gradient(" + gradient.join(",") + ")" }}
-          >
-            <div className="grid size-16 place-items-center rounded-full bg-card text-xl font-semibold">
+          <div className="relative size-24 shrink-0">
+            <svg viewBox="0 0 100 100" aria-hidden="true" className="size-full">
+              {segments.map(({ name, start, share }, i) => (
+                <g key={name} style={{
+                  transformOrigin: "50% 50%",
+                  transform: active === i ? "scale(1.08)" : "scale(1)",
+                  opacity: active === null || active === i ? 1 : 0.25,
+                }} className="motion-safe:transition-[transform,opacity] motion-safe:duration-200">
+                  <circle cx="50" cy="50" r="37" fill="none" stroke={colors[i]}
+                    strokeWidth="15" pathLength="100"
+                    strokeDasharray={`${share} ${100 - share}`}
+                    transform={`rotate(${start * 3.6 - 90} 50 50)`}
+                    onPointerEnter={() => setActive(i)} onPointerLeave={() => setActive(null)} />
+                </g>
+              ))}
+            </svg>
+            <span aria-hidden="true" className="pointer-events-none absolute inset-0 grid place-items-center text-xl font-semibold">
               {languages.length}
-            </div>
+            </span>
           </div>
           <ul className="min-w-32 grow space-y-1 text-sm">
             {parts.map(([name, value], i) => (
-              <li key={i} className="flex items-center gap-2">
+              <li key={name}>
+                <button type="button" className="flex w-full items-center gap-2 rounded px-1 text-left hover:bg-muted focus-visible:bg-muted"
+                  onPointerEnter={() => setActive(i)} onPointerLeave={() => setActive(null)}
+                  onFocus={() => setActive(i)} onBlur={() => setActive(null)}
+                  onClick={() => setActive(i)}>
                 <span
                   className="size-2 rounded-full"
                   style={{ background: colors[i] }}
@@ -65,6 +82,7 @@ function Languages({ metrics, count }) {
                 <span className="ml-auto tabular-nums">
                   {((100 * value) / total).toFixed(1)}%
                 </span>
+                </button>
               </li>
             ))}
           </ul>
@@ -83,48 +101,79 @@ function Languages({ metrics, count }) {
   );
 }
 
+function addedDate(value) {
+  return new Date(value).toLocaleDateString(undefined, {
+    day: "numeric", month: "short", year: "numeric", timeZone: "UTC",
+  });
+}
+
 function RepositoryTrend({ repos }) {
+  const [tip, setTip] = useState(null);
   const today = new Date();
   today.setUTCHours(0, 0, 0, 0);
   const day = 86400000;
   const week = 7 * day;
   const first = today.getTime() + day - 8 * week;
-  const buckets = Array(8).fill(0);
+  const buckets = Array.from({ length: 8 }, () => []);
   for (const repo of repos) {
     const index = Math.floor(
       (new Date(repo.createdAt).getTime() - first) / week,
     );
-    if (index >= 0 && index < 8) buckets[index]++;
+    if (repo.createdAt && index >= 0 && index < 8) buckets[index].push(repo);
   }
-  const peak = Math.max(1, ...buckets);
+  const peak = Math.max(1, ...buckets.map(entries => entries.length));
   const label = (index) =>
     new Date(first + index * week).toLocaleDateString(undefined, {
       month: "short",
       day: "numeric",
       timeZone: "UTC",
     });
+  const entries = tip ? buckets[tip.index] : [];
+  const preview = entries.slice(0, 4);
+  const above = tip && tip.y > 95 + preview.length * 40;
   return (
     <Card title="Repository additions">
       <p className={muted}>Saved each week over the last eight weeks (UTC).</p>
       <ol className="flex items-end gap-2">
-        {buckets.map((n, i) => (
-          <li
-            key={i}
-            aria-label={`Week of ${label(i)}: ${n} added`}
-            title={`Week of ${label(i)}: ${n}`}
-            className="flex min-w-0 flex-1 flex-col items-center gap-1"
-          >
-            <span className="text-xs tabular-nums">{n}</span>
-            <span
-              className="w-full rounded-t bg-primary/65"
-              style={{
-                height: (n / peak) * 54,
-                borderBottom: "1px solid var(--border)",
+        {buckets.map((entries, i) => (
+          <li key={i} className="min-w-0 flex-1">
+            <button type="button" className="flex h-20 w-full flex-col items-center justify-end gap-1 rounded-sm"
+              aria-label={`Week of ${label(i)}: ${entries.length} added`}
+              aria-describedby={tip?.index === i ? "repository-addition-dates" : undefined}
+              onPointerMove={event => setTip({ index: i, x: event.clientX, y: event.clientY })}
+              onPointerLeave={() => setTip(null)}
+              onFocus={event => {
+                const rect = event.currentTarget.getBoundingClientRect();
+                setTip({ index: i, x: rect.right, y: rect.top });
               }}
-            />
+              onBlur={() => setTip(null)}
+              onKeyDown={event => { if (event.key === "Escape") setTip(null); }}>
+              <span className="text-xs tabular-nums">{entries.length}</span>
+              <span className="w-full rounded-t bg-primary/65"
+                style={{ height: entries.length / peak * 54, borderBottom: "1px solid var(--border)" }} />
+            </button>
           </li>
         ))}
       </ol>
+      {tip && createPortal(
+        <div key={tip.index} id="repository-addition-dates" role="tooltip"
+          className="pointer-events-none fixed z-50 w-64 max-w-[calc(100vw-16px)] rounded-lg border bg-popover p-3 text-xs text-popover-foreground shadow-lg motion-safe:animate-in motion-safe:fade-in-0 motion-safe:duration-150"
+          style={{
+            left: Math.max(8, Math.min(tip.x + 14, window.innerWidth - 264)),
+            top: above ? tip.y - 12 : tip.y + 14,
+            translate: above ? "0 -100%" : undefined,
+          }}>
+          <p className="mb-1 font-semibold">Week of {label(tip.index)} (UTC)</p>
+          {preview.length ? preview.map(repo => (
+            <div key={repo._id} className="mt-1">
+              <p className="truncate font-medium">{repo.fullName}</p>
+              <time className="text-muted-foreground" dateTime={repo.createdAt}>{addedDate(repo.createdAt)}</time>
+            </div>
+          )) : <p>No repositories added.</p>}
+          {entries.length > preview.length && <p>+{entries.length - preview.length} more in Recent repositories</p>}
+        </div>, document.body
+      )}
+
       <div className="flex justify-between text-xs text-muted-foreground">
         <span>{label(0)}</span>
         <span>{label(7)}</span>
@@ -196,6 +245,11 @@ export default function Profile({ onNavigate, onSaved }) {
       </section>
     );
   const repos = profile.repositories;
+  const byAddition = [...repos].sort((a, b) => {
+    const aTime = Date.parse(a.createdAt) || 0;
+    const bTime = Date.parse(b.createdAt) || 0;
+    return bTime - aTime || a.fullName.localeCompare(b.fullName);
+  });
   const metrics = summarize(profile);
   const favorites = repos.filter((repo) => repo.favorite);
   const overview = tab === "Overview";
@@ -238,8 +292,8 @@ export default function Profile({ onNavigate, onSaved }) {
                 {repo.fullName}
               </button>
               <p className="text-xs text-muted-foreground">
-                {repo.language || "Language unavailable"} · Saved{" "}
-                {date(repo.updatedAt)}
+                {repo.language || "Language unavailable"} · Added{" "}
+                {repo.createdAt ? addedDate(repo.createdAt) + " UTC" : "date unavailable"}
               </p>
             </div>
             {isUser && (
@@ -380,7 +434,7 @@ export default function Profile({ onNavigate, onSaved }) {
             link={overview && more("Repositories")}
           >
             {repoList(
-              repos,
+              byAddition,
               "No repositories saved yet.",
             )}
           </Card>
@@ -452,7 +506,7 @@ export default function Profile({ onNavigate, onSaved }) {
             {isUser && go("View risk reports", "/risk-reports")}
           </Card>
         )}
-        {overview && <RepositoryTrend repos={repos} />}
+        {overview && <RepositoryTrend repos={byAddition} />}
         {(overview || tab === "Repositories") && (
           <Card title="Favorite repositories">
             {repoList(favorites, "Star a saved repository to keep it here.")}
@@ -474,3 +528,4 @@ export default function Profile({ onNavigate, onSaved }) {
     </section>
   );
 }
+

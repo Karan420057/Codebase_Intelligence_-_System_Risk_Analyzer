@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { apiRequest } from "../lib/api";
-import { useLanguage } from "../lib/i18n";
+import { useLanguage } from "../providers/i18n";
 import { ProfileBanner, ProfileCard } from "./ProfileLayout";
 import ProfileEditor from "./ProfileEditor";
 

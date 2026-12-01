@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { ArrowRight, ArrowLeft, Code2, ExternalLink, FileArchive, FileCode2, FolderGit2, GitCommitHorizontal, GitFork, LoaderCircle, Search, ShieldCheck, Upload, Users, X, } from "lucide-react";
-import { useLanguage } from "../lib/i18n.jsx";
+import { useLanguage } from "../providers/i18n.jsx";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";

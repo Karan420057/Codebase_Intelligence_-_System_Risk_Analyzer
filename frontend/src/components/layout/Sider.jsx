@@ -2,7 +2,7 @@ import { Bot, Activity, Boxes, ChevronLeft, ChevronRight, CircleHelp, Code2, Fil
 import { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
-import { useLanguage } from "../../lib/i18n.jsx";
+import { useLanguage } from "../../providers/i18n.jsx";
 
 const userItems = [
   { key: "Dashboard", icon: LayoutDashboard, target: "/" },

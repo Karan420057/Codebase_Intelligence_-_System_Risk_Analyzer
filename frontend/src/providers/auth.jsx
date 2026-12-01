@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState, useRef } from 'react'
-import { apiRequest } from './api'
-import { AuthContext } from './auth-context'
+import { apiRequest } from '../lib/api'
+import { AuthContext } from '../lib/auth-context'
 
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(null)

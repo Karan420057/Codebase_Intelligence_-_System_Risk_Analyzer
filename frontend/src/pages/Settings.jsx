@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
-import { useTheme } from '../lib/theme-provider.jsx';
+import { useTheme } from '../providers/theme-provider.jsx';
 import { apiRequest } from '../lib/api';
-import { useLanguage } from '../lib/i18n.jsx';
+import { useLanguage } from '../providers/i18n.jsx';
 
 export default function Settings({ role = 'user' }) {
   const { language, setLanguage, t } = useLanguage();

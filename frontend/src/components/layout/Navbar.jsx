@@ -1,12 +1,11 @@
-// import { useTheme } from "next-themes";
-import { useTheme } from "../../lib/theme-provider.jsx";
+import { useTheme } from "../../providers/theme-provider.jsx";
 import { useEffect, useState, useCallback } from "react";
 import { Bell, Languages, Moon, Sun, ChevronDown, LogOut, Settings, UserRound, } from "lucide-react";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger, } from "@/components/ui/dropdown-menu";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Separator } from "@/components/ui/separator";
-import { useLanguage } from '../../lib/i18n.jsx';
+import { useLanguage } from '../../providers/i18n.jsx';
 import NotificationPanel from '../notifications/NotificationPanel';
 import { apiRequest } from '../../lib/api';
 

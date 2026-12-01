@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { apiRequest } from "@/lib/api";
-import { useLanguage } from "../../lib/i18n.jsx";
+import { useLanguage } from "../../providers/i18n.jsx";
 
 export default function AdminDashboard() {
   const { t } = useLanguage();

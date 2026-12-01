@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Bell, CheckCheck, X } from 'lucide-react';
 import { apiRequest } from '../../lib/api';
-import { useLanguage } from '../../lib/i18n.jsx';
+import { useLanguage } from '../../providers/i18n.jsx';
 
 export default function NotificationPanel({ onClose }) {
   const { t } = useLanguage();
